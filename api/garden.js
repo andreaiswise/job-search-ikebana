@@ -1,11 +1,9 @@
 // What the page asks for: the latest saved bouquet data. Before a sheet is connected, it serves a made-up sample garden.
-// It runs at the edge (no slow start-up), and Vercel's network keeps a copy, so most visitors never wait on it at all.
+// Vercel's network keeps a copy, so most visitors never wait on it at all.
 import { head } from '@vercel/blob';
 import sample from '../lib/sample-data.js';
 
-export const config = { runtime: 'edge' };
-
-export default async function handler() {
+export async function GET() {
   let data = null;
   try {
     if (process.env.BLOB_READ_WRITE_TOKEN) {
@@ -23,4 +21,3 @@ export default async function handler() {
     },
   });
 }
-export const GET = handler;
