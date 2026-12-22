@@ -25,8 +25,8 @@ const gaps = (f, from, to) => { const g = []; for (let i = 1; i < f.length; i++)
   return { frames: g.length, fps: +(g.length / (sum / 1000)).toFixed(1), worst: Math.round(g[g.length - 1] || 0), over100ms: g.filter(x => x > 100).length,
     frozenMs: Math.round(g.filter(x => x > 50).reduce((a, b) => a + b, 0)) } };
 
-const VARIANTS = (process.env.VARIANTS || '?snap=1,?snap=1&notex,?snap=1&nofilter,?snap=1&notex&nofilter').split(',');
-for (const [label, type] of [['webkit (Safari engine)', webkit]]) {
+const VARIANTS = (process.env.VARIANTS || '?snap=1').split(',');
+for (const [label, type] of [['webkit (Safari engine)', webkit], ['chromium', chromium]]) {
   const b = await type.launch();
   for (const v of VARIANTS) { const vp = { width: 390, height: 760 };
     const c = await b.newContext({ viewport: vp, deviceScaleFactor: 3, isMobile: type === webkit ? undefined : true, hasTouch: true });
@@ -41,6 +41,7 @@ for (const [label, type] of [['webkit (Safari engine)', webkit]]) {
     await p.evaluate(() => document.getElementById('mode').click()); await p.waitForTimeout(17500);
     const f2 = await p.evaluate(() => window.__f);
     console.log('nightfall (16 s):', JSON.stringify(gaps(f2, n0, n0 + 16500)));
+    console.log('nightfall work (ms):', JSON.stringify(await p.evaluate(() => Object.fromEntries(Object.entries(window.__N || {}).map(([k, v]) => [k, Math.round(v)])))));
     for (const [a, z] of [[0, 1500], [1500, 4000], [4000, 8000], [8000, 12000], [12000, 16500]]) console.log(`   ${a / 1000}-${z / 1000}s:`, JSON.stringify(gaps(f2, n0 + a, n0 + z)));
     await c.close();
   }

@@ -22,11 +22,12 @@ window.pickRef=function(){var vw=innerWidth,vh=innerHeight,best=null,bc=9;
 :root{color-scheme:light;--ground:#f3eee4;--ink:#1f1a17}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--ground);color:var(--ink);font:15px/1.4 "Familjen Grotesk",system-ui,sans-serif;overflow:hidden;transition:background .4s}
-#sheet{position:fixed;left:0;top:0;transform-origin:0 0}
+#sheet{position:fixed;left:0;top:0;transform-origin:0 0;color:#000}
 #sheet img.snap{position:absolute;inset:0;width:100%;height:100%;display:block}
 body.snapping .ctl{display:none}
 body.notex .tx{display:none}
-body.nofilter [filter]{filter:none}
+body.nofilter [filter],body.measuring [filter]{filter:none}
+#sheet.anim .sh,#sheet.anim .tx{visibility:hidden}
 #sheet svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 #sheet svg.lay{will-change:transform}
 #heads{position:absolute;inset:0;pointer-events:none}
@@ -180,9 +181,14 @@ function blade(x,y,ang,len,wid,curl,col,cut){const pts=[],back=[];
   return shape(path(pts.concat(back.reverse()),true,.8),col,cut)}
 
 // ---------- species ----------
-function placeShadows(){for(const sv of document.querySelectorAll('#sheet svg')){const S=sv.getScreenCTM();if(!S)continue;const Si=S.inverse();
-  for(const p of sv.querySelectorAll('path.sh')){const M=Si.multiply(p.getScreenCTM()),k=+p.dataset.k,dx=k<0?-.4:.9*k,dy=k<0?-.7:1.6*k,det=M.a*M.d-M.b*M.c;if(Math.abs(det)<1e-6)continue;
-   p.setAttribute('transform',`translate(${((M.d*dx-M.c*dy)/det).toFixed(2)} ${((-M.b*dx+M.a*dy)/det).toFixed(2)})`)}}}
+function placeShadows(){
+  // measure everything first, then move everything: measuring between moves makes the browser redo the whole arrangement each time
+  document.body.classList.add('measuring');const jobs=[];
+  for(const sv of document.querySelectorAll('#sheet svg')){const S=sv.getScreenCTM();if(!S)continue;const Si=S.inverse(),seen=new Map();
+    for(const p of sv.querySelectorAll('path.sh')){const par=p.parentNode;let M=seen.get(par);if(!M){M=Si.multiply(par.getScreenCTM());seen.set(par,M)}jobs.push([p,M])}}
+  document.body.classList.remove('measuring');
+  for(const[p,M]of jobs){const k=+p.dataset.k,dx=k<0?-.4:.9*k,dy=k<0?-.7:1.6*k,det=M.a*M.d-M.b*M.c;if(Math.abs(det)<1e-6)continue;
+    p.setAttribute('transform',`translate(${((M.d*dx-M.c*dy)/det).toFixed(2)} ${((-M.b*dx+M.a*dy)/det).toFixed(2)})`)}}
 let HK=1;
 function head(x,y,ang,sq,inner,k=1){k*=HK;if(WILT)ang+=(ang>=0?1:-1)*WILT*1.5;return`<g class="hd" transform="translate(${f(x)} ${f(y)}) rotate(${f(ang*180/PI)}) scale(${(1.45*k).toFixed(2)} ${(sq*1.45*k).toFixed(2)})">${inner}</g>`}
 const tangent=(st,t)=>{const a=st.at(Math.max(0,t-.01)),b=st.at(Math.min(1,t+.01));return Math.atan2(b[0]-a[0],-(b[1]-a[1]))};
@@ -595,7 +601,7 @@ const hash=s=>{let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.im
 // ?n=12 previews the garden as it stood after the first 12 applications
 const shown=()=>{const n=+new URLSearchParams(location.search).get('n');return n>0?DATA.slice(0,n):DATA};
 let NIGHT=matchMedia('(prefers-color-scheme: dark)').matches,NIGHTFALL=()=>{},ANIM=null;
-window.__T=[];const MARK=k=>__T.push([k,Math.round(performance.now())]);
+window.__N={};const NT=(k,t)=>{__N[k]=(__N[k]||0)+performance.now()-t};window.__T=[];const MARK=k=>__T.push([k,Math.round(performance.now())]);
 {const q=new URLSearchParams(location.search);for(const k of['notex','nofilter'])if(q.has(k))document.body.classList.add(k)}
 function arrange(){MARK('start');
   const DATA=shown();if(!DATA.length)return;
@@ -717,7 +723,7 @@ function arrange(){MARK('start');
       for(let k=0;k<7;k++){const b=box(gp),outL=b.left<pad,outR=b.right>W-pad;if(!outL&&!outR&&b.top>=H*.02)break;
         t.r1=k<3?t.r0+(t.r1-t.r0)*.45:t.r1+(outL?5:outR?-5:0);
         gp.setAttribute('transform',t.base.replace(/rotate\([^)]+\)/,`rotate(${t.r1.toFixed(2)})`))}})}
-    const NUM=/-?\d*\.?\d+(?:e-?\d+)?/g,moves=new Map(),heads=[];
+    const NUM=/-?\d*\.?\d+(?:e-?\d+)?/g,moves=new Map(),heads=[],PTI=new Map();
     const outer=root=>[...root.querySelectorAll('.hd')].filter(h=>!h.parentElement.closest('.hd'));
     plants.forEach((pp,i)=>{const gp=ghost.firstChild.children[i],a=pp.querySelectorAll('*'),b=gp.querySelectorAll('*');
       if(a.length!==b.length)return;                       // a stem whose night drawing differs in shape: it only leans and browns
@@ -733,20 +739,26 @@ function arrange(){MARK('start');
           const nx=a[j].nextElementSibling;if(nx&&nx.getAttribute('d')===va&&!nx.dataset.n)m.els.push(nx)}}}
       // flower heads hang: each one's start and end position on screen
       const ha=outer(pp),hb=outer(gp);if(ha.length!==hb.length)return;
-      ha.forEach((h,j)=>heads.push({h,A:decomp(Si.multiply(h.getScreenCTM())),B:decomp(Si.multiply(hb[j].getScreenCTM())),night:hb[j].getAttribute('transform')}))});
-    ghost.remove();
+      const recs=ha.map((h,j)=>({h,A:decomp(Si.multiply(h.getScreenCTM())),B:decomp(Si.multiply(hb[j].getScreenCTM())),night:hb[j].getAttribute('transform')}));heads.push(...recs);
+      const pa=pp.querySelectorAll('.pt'),pb=gp.querySelectorAll('.pt');
+      pa.forEach((el,j)=>{const bb=el.getBBox(),info={lc:{x:bb.x+bb.width/2,y:bb.y+bb.height/2},skip:!bb.width};
+        let h=el.closest('.hd');while(h&&h.parentElement.closest('.hd'))h=h.parentElement.closest('.hd');const r=h&&recs.find(r=>r.h===h);
+        if(r){info.head=r;info.L=DOMMatrix.fromMatrix(h.getScreenCTM()).inverse().multiply(el.getScreenCTM())}
+        else{info.A=decomp(Si.multiply(el.getScreenCTM()));info.B=pb[j]?decomp(Si.multiply(pb[j].getScreenCTM())):info.A}
+        PTI.set(el,info)})});
+    ghost.remove();for(const m of moves.values()){m.els=[...new Set(m.els)];m.live=m.els.filter(el=>!el.classList.contains('sh')&&!el.classList.contains('tx'))}
     const sheet=document.getElementById('sheet'),tints=[],backs=[];
     for(const el of sheet.querySelectorAll('[data-n]')){if(el.closest('svg.back'))backs.push(el);else tints.push([el,'fill',el.getAttribute('fill'),el.dataset.n])}
     for(const el of sheet.querySelectorAll('[data-ns]'))tints.push([el,'stroke',el.getAttribute('stroke'),el.dataset.ns]);
     const F=rng(hash('fall'+N+FMT)),fr=(a,b)=>a+(b-a)*F();
     const pts=[...svg.querySelectorAll('#stems .pt')].map(el=>{const t=+el.dataset.t;
-      return{el,start:.3+t*.55,dur:fr(.12,.15),keep:F()<.32,inDish:F()<.3,drift:fr(-70,70),spin:fr(-260,260),sway:fr(10,26),ph:fr(0,6.3),flips:fr(1.5,3.5),done:false,go:false}});
+      return{el,info:PTI.get(el),start:.3+t*.55,dur:fr(.12,.15),keep:F()<.32,inDish:F()<.3,drift:fr(-70,70),spin:fr(-260,260),sway:fr(10,26),ph:fr(0,6.3),flips:fr(1.5,3.5),done:false,go:false}});
     MARK('prep1');return PREP={M:[...moves.values()],turns,heads,tints,backs,pts,F,fr,Si}};
   (window.requestIdleCallback?(f=>requestIdleCallback(f,{timeout:1500})):(f=>setTimeout(f,300)))(()=>{try{prep()}catch(e){}});
   NIGHTFALL=(ms)=>{
     const sheet=document.getElementById('sheet'),svg=sheet.querySelector('svg.main'),fall=document.getElementById('fall'),headsBox=document.getElementById('heads');
     const{M,turns,heads,tints,backs,pts,F,fr,Si}=prep();
-    const setGeom=w=>{for(const m of M){let o=m.parts[0];for(let k=0;k<m.A.length;k++)o+=(+(m.A[k]+(m.B[k]-m.A[k])*w).toFixed(1))+m.parts[k+1];for(const el of m.els)el.setAttribute(m.at,o)}
+    const setGeom=(w,all)=>{const t=performance.now();for(const m of M){const els=all?m.els:m.live;if(!els.length)continue;let o=m.parts[0];for(let k=0;k<m.A.length;k++)o+=(+(m.A[k]+(m.B[k]-m.A[k])*w).toFixed(1))+m.parts[k+1];for(const el of els)el.setAttribute(m.at,o)}NT('geom',t);
       for(const t of turns)t.pp.setAttribute('transform',t.base.replace(/rotate\([^)]+\)/,`rotate(${(t.r0+(t.r1-t.r0)*w).toFixed(2)})`))};
     // heads ride on their own layers while they droop, so moving them never forces the whole arrangement to be redrawn
     let lifted=false;const bySvg=new Map();
@@ -765,18 +777,18 @@ function arrange(){MARK('start');
     const mo=document.getElementById('moon');mo.style.transition=slow?`opacity ${sec*.5}s ${DROP} ${sec*.02}s`:'none';mo.style.opacity=1;
     // petals: each lets go at its own moment, flutters down, and comes to rest
     // where a petal is right now, on screen (read all first, then move them, so the page is measured once per frame)
-    const read=p=>{const el=p.el,bb=box(el);if(!bb.width){p.skip=true;return}
-      const hs=el.closest('svg.hl');let Mx;
-      if(hs){const r=bySvg.get(hs),c=r.cur,L=el.getCTM();Mx={a:c.a*L.a+c.c*L.b,b:c.b*L.a+c.d*L.b,c:c.a*L.c+c.c*L.d,d:c.b*L.c+c.d*L.d,e:c.a*L.e+c.c*L.f+c.e,f:c.b*L.e+c.d*L.f+c.f}}
-      else Mx=Si.multiply(el.getScreenCTM());
-      p.cx=bb.left+bb.width/2;p.cy=bb.top+bb.height/2;p.mat=`matrix(${[Mx.a,Mx.b,Mx.c,Mx.d,Mx.e,Mx.f].map(v=>v.toFixed(3)).join(' ')})`;
+    let CW=0;   // how far the stems have wilted right now (0 to 1)
+    const read=p=>{const I=p.info;if(!I||I.skip){p.skip=true;return}
+      let Mx;if(I.head){const c=I.head.cur||mat(I.head.A,I.head.B,CW);Mx=new DOMMatrix([c.a,c.b,c.c,c.d,c.e,c.f]).multiply(I.L)}
+      else{const c=mat(I.A,I.B,CW);Mx=new DOMMatrix([c.a,c.b,c.c,c.d,c.e,c.f])}
+      const q=Mx.transformPoint(new DOMPoint(I.lc.x,I.lc.y));p.cx=q.x;p.cy=q.y;p.mat=`matrix(${[Mx.a,Mx.b,Mx.c,Mx.d,Mx.e,Mx.f].map(v=>v.toFixed(3)).join(' ')})`;
       const dish=p.inDish&&Math.abs(p.cx-vx2)<VW*.4;p.ty=dish?rimY+fr(-.1,.15)*VH:tableY+fr(.05,.75)*(H-tableY)*.75};
     const letGo=p=>{p.go=true;if(p.skip){p.el.remove();p.done=true;return}p.el.querySelectorAll('.sh').forEach(x=>x.remove());fall.appendChild(p.el)};
     const place=(p,u)=>{const e=u*u*(3-2*u),x=p.cx+p.drift*e+Math.sin(p.ph+u*7)*p.sway*(1-u),y=p.cy+(p.ty-p.cy)*(u*u*.6+u*.4);
       const sy=u<1?.55+.45*Math.cos(p.ph+u*p.flips*6.28):.42;
       p.el.setAttribute('transform',`translate(${(x).toFixed(1)} ${y.toFixed(1)}) rotate(${(p.spin*u).toFixed(1)}) scale(1 ${sy.toFixed(3)}) translate(${(-p.cx).toFixed(1)} ${(-p.cy).toFixed(1)}) ${p.mat}`);
       if(!p.keep)p.el.style.opacity=Math.max(0,1-Math.max(0,u-.55)/.45).toFixed(2)};
-    const finish=()=>{const left=pts.filter(p=>!p.go);land();setGeom(1);tintTo(1);sheet.classList.remove('anim');
+    const finish=()=>{const left=pts.filter(p=>!p.go);land();setGeom(1,true);tintTo(1);sheet.classList.remove('anim');
       left.forEach(read);left.forEach(letGo);
       for(const p of pts){if(p.done)continue;if(p.keep)place(p,1);else p.el.remove()}setTimeout(placeShadows,60)};
     if(!slow){finish();return}
@@ -786,10 +798,10 @@ function arrange(){MARK('start');
     const tick=now=>{if(!NIGHT||ANIM!==tick)return;const T=(now-t0)/ms;
       if(T>.045&&!lifted){sheet.classList.add('anim');lift()}
       if(now-last>30||T>=1.05){last=now;
-        const starting=pts.filter(p=>!p.go&&T>=p.start);starting.forEach(read);starting.forEach(letGo);
-        const w=Math.min(1,Math.max(0,(T-.08)/.6)),we=w*w*(3-2*w);if(w!==PW){PW=w;setGeom(we);setHeads(we)}
-        const k=Math.round(Math.min(1,Math.max(0,(T-.065)/.6))*20)/20;if(k!==PK){PK=k;tintTo(k)}
-        for(const p of pts){if(!p.go||p.done)continue;const u=Math.min(1,(T-p.start)/p.dur);place(p,u);if(u>=1){p.done=true;if(!p.keep)p.el.remove()}}}
+        let t1=performance.now();const starting=pts.filter(p=>!p.go&&T>=p.start);starting.forEach(read);NT('read',t1);t1=performance.now();starting.forEach(letGo);NT('letgo',t1);
+        const w=Math.min(1,Math.max(0,(T-.08)/.6)),we=w*w*(3-2*w);if(w!==PW){PW=w;CW=we;setGeom(we);setHeads(we)}
+        const k=Math.round(Math.min(1,Math.max(0,(T-.065)/.6))*20)/20;if(k!==PK){PK=k;const t2=performance.now();tintTo(k);NT('tint',t2)}
+        const t3=performance.now();for(const p of pts){if(!p.go||p.done)continue;const u=Math.min(1,(T-p.start)/p.dur);place(p,u);if(u>=1){p.done=true;if(!p.keep)p.el.remove()}}NT('petals',t3);__N.updates=(__N.updates||0)+1}
       if(T<1.05)requestAnimationFrame(tick);else finish()};
     ANIM=tick;requestAnimationFrame(tick)};
   if(NIGHT)NIGHTFALL(0);
@@ -811,7 +823,7 @@ const paint=()=>{const r=document.documentElement.style;
   modeBtn.innerHTML=NIGHT?SUN:MOON;modeBtn.setAttribute('aria-label',NIGHT?'Switch to light mode':'Switch to dark mode');modeBtn.title=NIGHT?'Light mode':'Dark mode'};
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 modeBtn.addEventListener('click',()=>{NIGHT=!NIGHT;
-  if(NIGHT){document.body.style.transition=still.matches?'none':'background 9.6s cubic-bezier(.12,.78,.3,1),color 9.6s cubic-bezier(.12,.78,.3,1)';paint();NIGHTFALL(still.matches?0:16000)}
+  if(NIGHT){document.body.style.transition=still.matches?'none':'background 9.6s cubic-bezier(.12,.78,.3,1)';paint();NIGHTFALL(still.matches?0:16000)}
   else{ANIM=null;document.body.style.transition='none';paint();arrange()}});
 document.getElementById('about-btn').addEventListener('click',()=>about.showModal());
 about.addEventListener('click',e=>{if(e.target===about)about.close()});   // a click outside the card closes it
