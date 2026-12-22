@@ -1,0 +1,15 @@
+# A by-hand speed test of the page in Safari's engine (the engine iPhone browsers use). Results appear in the job log.
+name: Speed test
+on: workflow_dispatch
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright && npx playwright install --with-deps webkit chromium
+      - env:
+          GARDEN_URL: ${{ vars.GARDEN_URL || 'https://job-search-ikebana.vercel.app/garden.json' }}
+        run: node scripts/perf.mjs
