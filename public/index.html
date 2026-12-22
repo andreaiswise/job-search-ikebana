@@ -28,6 +28,11 @@ body.snapping .ctl{display:none}
 body.notex .tx{display:none}
 body.nofilter [filter],body.measuring [filter]{filter:none}
 #sheet.anim .sh,#sheet.anim .tx{visibility:hidden}
+body.sh1 #sheet.anim .sh[data-k="1"]{visibility:visible}
+body.dropsh #sheet.anim svg.main,body.dropsh #sheet.anim #heads,body.dropsh #sheet.anim svg.fallen{filter:drop-shadow(.9px 1.6px 0 rgba(58,20,20,.3))}
+#sheet .grain{position:absolute;inset:0;pointer-events:none;background-size:120px 120px;opacity:0;transition:opacity .5s;will-change:opacity}
+#sheet.anim .grain{opacity:1}
+body.nograin #sheet .grain{display:none}
 #sheet svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 #sheet svg.lay{will-change:transform}
 #heads{position:absolute;inset:0;pointer-events:none}
@@ -556,7 +561,7 @@ Object.assign(SP,SP2,SP3);
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;let sp=0;for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++)sp+=W[((y+j+N)%N)*N+(x+k+N)%N]*(j||k?.09:.28);
    const v=M[i]*.05+sp*.095+H[i]*.012;
    const o=i*4,c=v>0?255:40;im.data[o]=c;im.data[o+1]=c;im.data[o+2]=v>0?255:30;im.data[o+3]=Math.min(255,Math.abs(v)*255)}
- cx.putImageData(im,0,0);const url=cv.toDataURL();let d='';
+ cx.putImageData(im,0,0);const url=cv.toDataURL();window.PAPER_URL=url;let d='';
  for(let k=0;k<12;k++)d+=`<pattern id="tx${k}" width="120" height="120" patternUnits="userSpaceOnUse" patternTransform="rotate(${(T()*360).toFixed(0)}) translate(${(T()*120).toFixed(0)} ${(T()*120).toFixed(0)})"><image href="${url}" width="120" height="120"/></pattern>`;
  document.querySelector('#paper').parentNode.insertAdjacentHTML('beforeend',d)}
 
@@ -602,7 +607,7 @@ const hash=s=>{let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.im
 const shown=()=>{const n=+new URLSearchParams(location.search).get('n');return n>0?DATA.slice(0,n):DATA};
 let NIGHT=matchMedia('(prefers-color-scheme: dark)').matches,NIGHTFALL=()=>{},ANIM=null;
 window.__N={};const NT=(k,t)=>{__N[k]=(__N[k]||0)+performance.now()-t};window.__T=[];const MARK=k=>__T.push([k,Math.round(performance.now())]);
-{const q=new URLSearchParams(location.search);for(const k of['notex','nofilter'])if(q.has(k))document.body.classList.add(k)}
+{const q=new URLSearchParams(location.search);for(const k of['notex','nofilter','sh1','nograin','dropsh'])if(q.has(k))document.body.classList.add(k)}
 function arrange(){MARK('start');
   const DATA=shown();if(!DATA.length)return;
   
@@ -690,7 +695,7 @@ function arrange(){MARK('start');
     `<svg class="lay back" ${VB}><g filter="url(#paper)">${tbl}</g><g id="cast">${cast}</g></svg>`+
     `<svg class="lay main" ${VB}><g filter="url(#paper)">${inside}<g id="stems" transform="translate(${dx.toFixed(1)} 0)">${g}</g></g></svg><div id="heads"></div>`+
     `<svg class="lay dishfront" ${VB}><g filter="url(#paper)">${foot}${body}${lip}</g></svg>`+
-    `<svg class="lay fallen" ${VB}><g id="fall" filter="url(#paper)"></g></svg>`+
+    `<svg class="lay fallen" ${VB}><g id="fall" filter="url(#paper)"></g></svg>`+`<div class="grain" style="background-image:url(${window.PAPER_URL||''})"></div>`+
     `<svg class="front" id="glowr" ${VB}><defs><radialGradient id="glow" cx="${(sx/W).toFixed(2)}" cy="0" r="1.1"><stop offset="0" stop-color="#fff1c9" stop-opacity=".55"/><stop offset=".6" stop-color="#fff1c9" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#glow)"/></svg>`;};
   // draw once to measure the arrangement, then set the dish centered under the whole arrangement and the pair centered on screen:
   // the flowers stay lopsided, but their overall mass sits over the middle of the dish
@@ -746,7 +751,7 @@ function arrange(){MARK('start');
         if(r){info.head=r;info.L=DOMMatrix.fromMatrix(h.getScreenCTM()).inverse().multiply(el.getScreenCTM())}
         else{info.A=decomp(Si.multiply(el.getScreenCTM()));info.B=pb[j]?decomp(Si.multiply(pb[j].getScreenCTM())):info.A}
         PTI.set(el,info)})});
-    ghost.remove();for(const m of moves.values()){m.els=[...new Set(m.els)];m.live=m.els.filter(el=>!el.classList.contains('sh')&&!el.classList.contains('tx'))}
+    ghost.remove();for(const m of moves.values()){m.els=[...new Set(m.els)];m.live=m.els.filter(el=>!el.classList.contains('tx')&&!(el.classList.contains('sh')&&(el.dataset.k!=='1'||!document.body.classList.contains('sh1'))))}
     const sheet=document.getElementById('sheet'),tints=[],backs=[];
     for(const el of sheet.querySelectorAll('[data-n]')){if(el.closest('svg.back'))backs.push(el);else tints.push([el,'fill',el.getAttribute('fill'),el.dataset.n])}
     for(const el of sheet.querySelectorAll('[data-ns]'))tints.push([el,'stroke',el.getAttribute('stroke'),el.dataset.ns]);
