@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Andrea’s job search ikebana</title>
+<meta name="description" content="A paper-cut ikebana arrangement that grows one stem for every job application.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ground:#f3eee4;--ink:#1f1a17}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--ground);color:var(--ink);font:15px/1.4 "Familjen Grotesk",system-ui,sans-serif;overflow:hidden;transition:background .4s}
+#sheet{position:fixed;inset:0}
+#sheet svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#sheet svg.lay{will-change:transform}
+#heads{position:absolute;inset:0;pointer-events:none}
+#heads svg.hl{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;transform-origin:0 0;will-change:transform}
+#sheet svg.front{mix-blend-mode:soft-light;pointer-events:none}
+.ctl{position:fixed;right:20px;top:18px;display:flex;gap:8px}
+.pill{font:600 14px/1 "Familjen Grotesk",system-ui,sans-serif;color:var(--ink);background:color-mix(in srgb,var(--ground) 80%,transparent);border:1.5px solid var(--ink);border-radius:999px;padding:9px 14px;cursor:pointer;min-height:36px}
+#sheet.anim [filter]{filter:none}
+#sheet.anim svg.main .tx{display:none}
+.pill.icon{width:40px;height:40px;padding:0;display:grid;place-items:center}
+.pill:hover{background:var(--ink);color:var(--ground)}
+.pill:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+dialog{max-width:min(520px,calc(100vw - 32px));border:0;border-radius:14px;padding:26px 28px 22px;background:var(--ground);color:var(--ink);box-shadow:3px 6px 0 color-mix(in srgb,var(--ink) 18%,transparent),0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(20,16,14,.35)}
+dialog h2{margin:0 0 12px;font-size:20px}
+dialog p{margin:0 0 12px;line-height:1.55}
+dialog a{color:inherit}
+dialog form{margin-top:16px;text-align:right}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);padding:0;cursor:pointer}
+.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--ground),0 0 0 4px var(--ink)}
+.sw.mode{background:transparent;color:var(--ink);font-size:16px;line-height:1}
+.sw:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@font-face{font-family:"Apfel Grotezk";src:url(fonts/apfel-grotezk-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+.ttl{position:fixed;left:0;right:0;text-align:center;color:inherit;pointer-events:none;z-index:1;margin:0;white-space:nowrap}
+#count{bottom:5.5vh;font:700 min(4.6vw,3.4vh)/1 "Apfel Grotezk",system-ui,sans-serif;letter-spacing:.04em}
+.ctl{z-index:2}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<!-- cut paper: slightly wobbly edges, paper grain, and a soft shadow where the paper sits on the background -->
+<filter id="paper" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+ <feOffset in="SourceGraphic" dx="0" dy="0" result="rough"/>
+
+ <feGaussianBlur in="rough" stdDeviation="1.3" result="b"/>
+ <feOffset in="b" dx="2.4" dy="4" result="o"/>
+ <feFlood flood-color="#3a1414" flood-opacity=".22"/>
+ <feComposite in2="o" operator="in" result="far"/>
+ <feMerge><feMergeNode in="far"/><feMergeNode in="rough"/></feMerge>
+</filter>
+<!-- a lighter lift for flower heads, so they sit on top of the leaves and stems behind them -->
+<filter id="lift" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+ <feGaussianBlur in="SourceAlpha" stdDeviation=".55"/><feOffset dx="1.3" dy="2.3" result="o"/>
+ <feFlood flood-color="#3a1414" flood-opacity=".3"/><feComposite in2="o" operator="in"/>
+ <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>
+</defs></svg>
+<main id="sheet" role="img" aria-label="A paper-cut ikebana arrangement on a table, one stem for each job application"></main>
+<p class="ttl" id="count"></p>
+<div class="ctl">
+ <button class="pill icon" id="about-btn" aria-haspopup="dialog" aria-label="About this arrangement" title="About"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg></button>
+ <button class="pill icon" id="mode" aria-label="Switch to dark mode" title="Dark mode"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></button>
+</div>
+<dialog id="about" aria-labelledby="about-title">
+ <h2 id="about-title">About Andrea’s job search ikebana</h2>
+ <p>Every stem in this floral arrangement represents one job application submitted by me, <a href="https://www.andreawise.com" target="_blank" rel="noopener">Andrea Wise</a>, since getting laid off from my tech job in 2026. Each flower type represents a different company and the arrangement grows up to once a day as I apply to more jobs.</p>
+ <p>Each application represents a moment when I gave myself a chance, and most days I want to celebrate that, regardless of outcome. But dark mode holds space for the difficulty of the search. Stems representing pending applications wilt, and stems representing rejected applications die completely, dropping their petals.</p>
+ <p>This project is inspired by ikebana, the Japanese art of floral arrangement which teaches balance, restraint, and appreciation for the beauty in impermanence. Just as living flowers do not last forever, neither will this job search.</p>
+ <p class="src">Want to make your own? <span id="about-src" hidden><a id="about-link" href="#" target="_blank" rel="noopener">Read more on GitHub</a> or let’s</span><span id="about-nogh">Let’s</span> connect on <a href="https://www.linkedin.com/in/andrealswise" target="_blank" rel="noopener">LinkedIn</a>.</p>
+ <form method="dialog"><button class="pill">Close</button></form>
+</dialog>
+<script>
+{
+
+// Each row: species, two petal colors (three stems in the first, two in the second), stamen color, stem color
+const ROWS=[
+ {k:'tulip',name:'Tulip',note:'A cup of three petals. Some stay closed, some open to show the center.',c:['#f7c531','#fbf7ee'],s:'#e8452c',g:'#2f7a4b'},
+ {k:'crocus',name:'Crocus',note:'A squat goblet low to the ground, nestled in grassy blades. Open ones show their stamens.',c:['#9b6fd6','#f7c531'],s:'#f28a2e',g:'#5c8f3a'},
+ {k:'snowdrop',name:'Snowdrop',note:'A clump of fine stems, each with a small white drop hanging from an arched stalk.',c:['#fbf7ee','#e4dcf2'],s:'#5c8f3a',g:'#3f6e3c'},
+ {k:'lilyvalley',name:'Lily of the valley',note:'Plump little bells hanging on hooked stalks from both sides of two or three nodding stems.',c:['#fbf7ee','#f6c6d2'],s:'#5c8f3a',g:'#2f7a4b'},
+ {k:'allium',name:'Allium',note:'A ball of star florets on a tall stem, with strap leaves at the base.',c:['#b8a2e8','#2f5bd3'],s:'#fbf7ee',g:'#3f6e3c'},
+ {k:'anemone',name:'Anemone de Caen',note:'Rounded petals around a black heart, with a frilled collar of leaves below. Some stems carry a second flower.',c:['#fbf7ee','#d6336c'],s:'#1f1a2b',g:'#5c8f3a'},
+ {k:'poppy',name:'Poppy',note:'Four broad, ruffled petals around a dark heart. Some nod as buds.',c:['#e8452c','#f26ca7'],s:'#1f1a17',g:'#7d9a3a'},
+ {k:'calpoppy',name:'California poppy',note:'Four papery, frilled petals opened wide, over feathery leaves, with pointed buds.',c:['#f28a2e','#f7c531'],s:'#c2410c',g:'#7fa08a'},
+ {k:'daisy',name:'Daisy',note:'A ring of narrow petals around a disc, seen face-on or turned away.',c:['#fbf7ee','#e8452c'],s:'#f7c531',g:'#5c8f3a'},
+ {k:'aster',name:'Aster',note:'Small, many-rayed flowers spraying from a branching stem.',c:['#9b7fd9','#f26ca7'],s:'#f7c531',g:'#4f7a3a'},
+ {k:'coneflower',name:'Coneflower',note:'Petals hanging down from a raised cone with a spiky crown. Shown here in purple and in white.',c:['#c45ba8','#fbf7ee'],s:'#b8561a',g:'#3f6e3c'},
+ {k:'cosmos',name:'Cosmos',note:'Eight broad, toothed petals on a wiry stem with feathery leaves.',c:['#f26ca7','#fbf7ee'],s:'#f7c531',g:'#6fa548'},
+ {k:'yarrow',name:'Yarrow',note:'A flat umbrella of tiny florets on fine rays, over feathery leaves.',c:['#fbf7ee','#f6a6b2'],s:'#c9bd8a',g:'#6f8f5a'},
+ {k:'bishop',name:"Bishop's flower",note:'A full, rounded dome of tiny lacy clusters. Seen from below, a fan of fine rays.',c:['#fbf7ee','#efe3c8'],s:'#b9c77a',g:'#5c8f3a'},
+ {k:'calendula',name:'Calendula',note:'Two rings of blunt, toothed petals around a dark center.',c:['#f28a2e','#f7c531'],s:'#8a3d12',g:'#5c8f3a'},
+ {k:'zinnia',name:'Zinnia',note:'Tiers of rounded petals with a crown of tiny florets in the middle.',c:['#e8452c','#f26ca7'],s:'#f7c531',g:'#3f6e3c'},
+ {k:'sunflower',name:'Sunflower',note:'A heavy head that often nods, on a thick stem with broad leaves.',c:['#f7c531','#f28a2e'],s:'#5a3a22',g:'#4f7a2e'},
+ {k:'forgetmenot',name:'Forget-me-not',note:'Tiny five-petal flowers uncurling along every branch tip.',c:['#6c9be8','#f2a7c3'],s:'#f7c531',g:'#5c8f3a'},
+ {k:'lavender',name:'Lavender',note:'Slim stems topped with whorls of tiny tubular florets, flared at the tip.',c:['#8c6fd1','#b9a6ea'],s:'#4b3584',g:'#7f9a7a'},
+ {k:'delphinium',name:'Delphinium',note:'A tall spire of open florets, with buds at the tip and fanned leaves below.',c:['#2f5bd3','#8fb3f0'],s:'#fbf7ee',g:'#3f6e3c'},
+ {k:'hollyhock',name:'Hollyhock',note:'Open saucers set right against a very tall stem, over big round leaves.',c:['#d6336c','#f9e1a6'],s:'#fbf7ee',g:'#4f7a3a'},
+ {k:'phlox',name:'Garden phlox',note:'A dome of flat, five-petal florets above pairs of slim leaves.',c:['#e86fb0','#fbf7ee'],s:'#9e2a62',g:'#3f6e3c'},
+ {k:'peony',name:'Peony',note:'A wide outer ring of ruffled petals, a bowl of cupped petals and a cluster at the heart. Sometimes a round bud beside it.',c:['#f6a6b2','#fbf7ee'],s:'#f7c531',g:'#3f6e3c'},
+ {k:'hibiscus',name:'Hibiscus',note:'A leafy shrub of buds with a few huge, flat blooms. Five overlapping petals, a deep red eye and a slim pale column.',c:['#fbf7ee','#f6a6b2'],s:'#b0153f',g:'#2f6a3c'},
+ {k:'tigerlily',name:'Stargazer lily',note:'Upward-facing stars of six pointed petals, white-edged with a freckled pink band, on a long bare stem topped by a closed bud.',c:['#e0336b','#c2185b'],s:'#6b0f2a',g:'#4f7a3a'}];
+
+let R;
+function rng(s){let a=s>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const rr=(a,b)=>a+(b-a)*R(),ri=(a,b)=>Math.floor(rr(a,b+1)),PI=Math.PI,sin=Math.sin,cos=Math.cos,f=n=>n.toFixed(1);
+const map=(v,a,b,c,d)=>c+(d-c)*((v-a)/(b-a));
+const jit=(p,a)=>[p[0]+rr(-a,a),p[1]+rr(-a,a)];
+
+// smooth closed or open path through points (Catmull-Rom), which gives the hand-cut curve
+function path(pts,closed=true,ten=1){const n=pts.length,P=i=>pts[closed?(i+n)%n:Math.max(0,Math.min(n-1,i))];
+  let d=`M${f(pts[0][0])} ${f(pts[0][1])}`;const m=closed?n:n-1;
+  for(let i=0;i<m;i++){const p0=P(i-1),p1=P(i),p2=P(i+1),p3=P(i+2);
+    d+=`C${f(p1[0]+(p2[0]-p0[0])/6*ten)} ${f(p1[1]+(p2[1]-p0[1])/6*ten)} ${f(p2[0]-(p3[0]-p1[0])/6*ten)} ${f(p2[1]-(p3[1]-p1[1])/6*ten)} ${f(p2[0])} ${f(p2[1])}`}
+  return d+(closed?'Z':'')}
+// night mode: a rejected stem drops most of its petals; what remains, and its leaves, wither to browns
+// Night: each stem has a level (1 rejected, .5 still waiting). Every shape is drawn in its day color but carries
+// its night color (data-n); petals that will fall are wrapped in a group (class "pt") with their own moment to let go.
+// ---- paper palette: every color is pulled toward a muted, earthy set of construction-paper stock ----
+const PAPER=['#c9a283','#6e4a3a','#ede6d6','#8a9fbf','#6f8c4a','#a3bfae','#f4cbb6','#d98f9a','#dccbe6','#b493c4','#e9b9c9','#b8566c','#cdbb9c','#8c6a55','#e3a26a','#eac57e','#efe0b4','#8b8e94','#4f7a52','#3f6e57','#c9dfe5','#7f9cc4','#3b4565','#c5d3ae','#93b8b4','#a8a27a'];
+const _lab=h=>{const v=[1,3,5].map(i=>{const c=parseInt(h.slice(i,i+2),16)/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4}),[r,g,b]=v,
+  l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+  return[.2104542553*l+.793617785*m-.0040720468*s,1.9779984951*l-2.428592205*m+.4505937099*s,.0259040371*l+.7827717662*m-.808675766*s]};
+const _hex=([L,a,b])=>{const l=(L+.3963377774*a+.2158037573*b)**3,m=(L-.1055613458*a-.0638541728*b)**3,s=(L-.0894841775*a-1.291485548*b)**3,
+  v=[4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s];
+  return'#'+v.map(c=>{c=c<=.0031308?12.92*c:1.055*Math.max(c,0)**(1/2.4)-.055;return Math.round(Math.min(1,Math.max(0,c))*255).toString(16).padStart(2,'0')}).join('')};
+const PLAB=PAPER.map(_lab),MUTE={};
+const mute=h=>{h=h.toLowerCase();if(MUTE[h])return MUTE[h];let[L,a,b]=_lab(h);
+  let C=Math.hypot(a,b);const H=Math.atan2(b,a),C2=Math.min(C*.55,.095);
+  L=.64+(L-.64)*.86;a=C2*Math.cos(H);b=C2*Math.sin(H);
+  b+=.008*(1-Math.abs(L-.64)*2);                                            // a touch warmer, like paper that has aged a little
+  let best=PLAB[0],bd=1e9;for(const p of PLAB){const d=(p[0]-L)**2+(p[1]-a)**2+(p[2]-b)**2;if(d<bd){bd=d;best=p}}
+  const t=.35;return MUTE[h]=_hex([L+(best[0]-L)*t,a+(best[1]-a)*t,b+(best[2]-b)*t])};
+const muteAll=s=>s.replace(/#[0-9a-fA-F]{6}\b/g,mute);
+let LVL=0,DS='',DG='',RD=Math.random,NEXTN='';
+const mix=(a,b,t)=>{const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),A=p(a),B=p(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+const nightOf=fill=>{if(!LVL||fill==='var(--ground)'||fill[0]!=='#'||fill.length!==7)return'';
+  const dead=LVL>=1;
+  if(fill===DG)return mix(fill,'#5c4630',dead?.88:.5);                 // stems and leaves brown
+  if(fill===DS)return mix(fill,'#3a2a20',dead?.45:.2);
+  if(RD()<(dead?.92:.45))return'drop';                                  // petals fall: nearly all when dead, about half while dying
+  return mix(fill,'#6e5238',dead?.62:.32)};
+let TX=0;const shape=(d,fill,cut=0)=>{const n=nightOf(fill);
+  if(n==='drop')return`<g class="pt" data-t="${RD().toFixed(3)}">${_shape(d,fill,cut,mix(fill,'#6e5238',LVL>=1?.62:.32))}</g>`;
+  return _shape(d,fill,cut,n||NEXTN)};
+const _shape=(d,fill,cut=0,n='')=>(fill==='var(--ground)'?'':`<path class="sh" data-k="2" d="${d}" fill="rgba(58,20,20,.1)"/><path class="sh" data-k="1" d="${d}" fill="rgba(58,20,20,.26)"/><path class="sh" data-k="-1" d="${d}" fill="rgba(255,255,255,.45)"/>`)+`<path d="${d}" fill="${fill}"${n?` data-n="${n}"`:''}${cut?` stroke="${fill==='var(--ground)'?fill:'none'}" stroke-width="${f(cut*.8)}" paint-order="stroke" stroke-linejoin="round"`:''}/>`+(fill==='var(--ground)'?'':`<path class="tx" d="${d}" fill="url(#tx${(TX=(TX+5)%12)})"/>`);
+
+// a stem is a filled, tapered ribbon, not a line
+let STEMX=1;
+let WILT=0;   // 0 fresh, .5 dying, 1 dead: stems arch over and heads hang
+function stem(x0,y0,lean,len,bend,w0,w1,col){if(y0===470)len*=STEMX;if(WILT)bend+=(bend>=0?1:-1)*WILT*1.3;
+  const dir=a=>[sin(a),-cos(a)],T=[x0+dir(lean)[0]*len,y0+dir(lean)[1]*len];
+  const P1=[x0+dir(lean*.25)[0]*len*.42,y0+dir(lean*.25)[1]*len*.42],P2=[T[0]-dir(lean+bend)[0]*len*.38,T[1]-dir(lean+bend)[1]*len*.38];
+  const B=t=>{const a=(1-t)**3,b=3*(1-t)**2*t,c=3*(1-t)*t*t,d=t**3;return[a*x0+b*P1[0]+c*P2[0]+d*T[0],a*y0+b*P1[1]+c*P2[1]+d*T[1]]};
+  const L=[],Rt=[],n=22,wob=rr(0,9);
+  for(let i=0;i<=n;i++){const t=i/n,p=B(t),q=B(Math.min(1,t+.01)),o=B(Math.max(0,t-.01)),dx=q[0]-o[0],dy=q[1]-o[1],m=Math.hypot(dx,dy)||1,w=(w0+(w1-w0)*t)*(1+.12*sin(t*7+wob))/2;
+    L.push([p[0]-dy/m*w,p[1]+dx/m*w]);Rt.push([p[0]+dy/m*w,p[1]-dx/m*w])}
+  const e=B(1),e0=B(.97);
+  return{d:path(L.concat(Rt.reverse()),true,.6),tip:e,ang:Math.atan2(e[0]-e0[0],-(e[1]-e0[1])),at:B,col}}
+function blade(x,y,ang,len,wid,curl,col,cut){const pts=[],back=[];
+  for(let i=0;i<=8;i++){const t=i/8,a=ang+curl*t*t,cx=x+sin(ang+curl*t*.5)*len*t,cy=y-cos(ang+curl*t*.5)*len*t,w=wid*Math.pow(sin(PI*Math.min(1,t*.95+.03)),.8)/2;
+    pts.push([cx+cos(a)*w,cy+sin(a)*w]);back.push([cx-cos(a)*w,cy-sin(a)*w])}
+  return shape(path(pts.concat(back.reverse()),true,.8),col,cut)}
+
+// ---------- species ----------
+function placeShadows(){for(const sv of document.querySelectorAll('#sheet svg')){const S=sv.getScreenCTM();if(!S)continue;const Si=S.inverse();
+  for(const p of sv.querySelectorAll('path.sh')){const M=Si.multiply(p.getScreenCTM()),k=+p.dataset.k,dx=k<0?-.4:.9*k,dy=k<0?-.7:1.6*k,det=M.a*M.d-M.b*M.c;if(Math.abs(det)<1e-6)continue;
+   p.setAttribute('transform',`translate(${((M.d*dx-M.c*dy)/det).toFixed(2)} ${((-M.b*dx+M.a*dy)/det).toFixed(2)})`)}}}
+let HK=1;
+function head(x,y,ang,sq,inner,k=1){k*=HK;if(WILT)ang+=(ang>=0?1:-1)*WILT*1.5;return`<g class="hd" transform="translate(${f(x)} ${f(y)}) rotate(${f(ang*180/PI)}) scale(${(1.45*k).toFixed(2)} ${(sq*1.45*k).toFixed(2)})">${inner}</g>`}
+const tangent=(st,t)=>{const a=st.at(Math.max(0,t-.01)),b=st.at(Math.min(1,t+.01));return Math.atan2(b[0]-a[0],-(b[1]-a[1]))};
+// a leaf springing from the stem at t, angled away to one side
+function stemLeaf(st,t,side,len,wid,curl,g){const p=st.at(t),a=tangent(st,t)+side*rr(.5,.95);return blade(p[0],p[1],a,len,wid,side*curl,g,3)}
+// a side shoot leaving the main stem at t
+function shoot(st,t,side,len,bend,w,g){const p=st.at(t),a=tangent(st,t)+side*rr(.4,.7);return stem(p[0],p[1],a,len,bend*side,w,w*.75,g)}
+const sides=n=>{const s0=R()<.5?1:-1;return[...Array(n).keys()].map(i=>i%2?-s0:s0)};
+
+const SP={
+ tulip(c,s,g){const st=stem(100,470,rr(-.3,.3),rr(280,420),rr(-.5,.5),rr(7,9),rr(5,6.5),g);
+   let o=blade(100,470,rr(-.9,-.3),rr(90,150),rr(22,32),rr(-.5,.4),g,3)+(R()<.6?blade(100,470,rr(.3,.8),rr(80,130),rr(18,28),rr(-.3,.6),g,3):'');
+   // a broad leaf clasps the stem partway up
+   if(R()<.85)o+=stemLeaf(st,rr(.18,.38),R()<.5?1:-1,rr(80,125),rr(20,28),rr(.2,.5),g);
+   o+=shape(st.d,g);
+   const h=rr(46,60),w=rr(40,52),open=R()<.45,sp=open?rr(.22,.45):rr(0,.08);let p='';
+   const cup=(cx,ww,hh,lean)=>path([[cx-ww*.22,2],[cx-ww*.52,-hh*.32],[cx-ww*.44+lean,-hh*.78],[cx+lean+rr(-3,3),-hh*rr(.98,1.08)],[cx+ww*.44+lean,-hh*.78],[cx+ww*.52,-hh*.32],[cx+ww*.22,2]].map(q=>jit(q,1.5)));
+   p+=`<g transform="rotate(${f(-sp*57)})">${shape(cup(-w*.2,w*.72,h*rr(.92,1),-4),c)}</g><g transform="rotate(${f(sp*57)})">${shape(cup(w*.2,w*.72,h*rr(.92,1),4),c,2.5)}</g>`;
+   if(open)p+=shape(path([[-6,-h*.3],[0,-h*.62],[6,-h*.3],[0,-h*.2]].map(q=>jit(q,1))),s,2);
+   p+=shape(cup(rr(-3,3),w*rr(.62,.72),h*rr(.88,.98),rr(-3,3)),c,2.5);
+   return o+head(st.tip[0],st.tip[1]+2,st.ang+rr(-.25,.25),rr(.9,1.05),p)},
+ daisy(c,s,g){const st=stem(100,470,rr(-.35,.35),rr(270,430),rr(-.7,.7),rr(4,5.5),rr(2.5,3.5),g);
+   const dh=(x,y,ang,k)=>{const n=ri(11,17),r0=rr(8,11),L=rr(24,34),wd=rr(7,10),off=R()*PI*2,sq=R()<.35?rr(.32,.55):rr(.7,1);let p='';
+     const pet=i=>{const a=off+i/n*PI*2+rr(-.06,.06),l=L*rr(.82,1.12),pts=[[0,-r0*.6],[-wd*.5,-r0-l*.25],[-wd*rr(.4,.55),-r0-l*.8],[rr(-1.5,1.5),-r0-l],[wd*rr(.4,.55),-r0-l*.8],[wd*.5,-r0-l*.25]];
+       return`<g transform="rotate(${f(a*180/PI)})">${shape(path(pts.map(q=>jit(q,.8))),c,2)}</g>`};
+     const ids=[...Array(n).keys()].sort(()=>R()-.5);for(const i of ids)if(R()>.06)p+=pet(i);
+     const cr=[];for(let i=0;i<9;i++){const a=i/9*PI*2,r=r0*rr(.95,1.15);cr.push([cos(a)*r,sin(a)*r])}p+=shape(path(cr),s,2.5);
+     return head(x,y,ang+rr(-.4,.4),sq,`<g transform="translate(0 ${f(-r0*.2)})">${p}</g>`,k)};
+   let o=R()<.7?blade(100,470,rr(-.8,.8),rr(50,90),rr(10,16),rr(-.6,.6),g,3):'';
+   // small leaves alternate up the stem
+   const ls=sides(ri(2,4));ls.forEach((sd,i)=>{o+=stemLeaf(st,map(i,0,Math.max(1,ls.length-1),.14,.6)+rr(-.04,.04),sd,rr(28,52),rr(9,14),rr(.2,.6),g)});
+   // sometimes a side branch with a second, smaller bloom
+   let extra='';if(R()<.6){const sb=shoot(st,rr(.38,.62),R()<.5?1:-1,rr(90,170),rr(.2,.7),3,g);o+=shape(sb.d,g);extra=dh(sb.tip[0],sb.tip[1],sb.ang,rr(.55,.78))}
+   o+=shape(st.d,g);
+   return o+extra+dh(st.tip[0],st.tip[1],st.ang,1)},
+ poppy(c,s,g){const bud=R()<.25,st=stem(100,470,rr(-.4,.4),rr(260,410),bud?rr(1.6,2.4)*(R()<.5?-1:1):rr(-.6,.6),rr(3.5,4.5),rr(2.2,3),g);
+   const pb=(x,y,ang,k)=>{const b=path([[-9,0],[-11,-14],[-6,-26],[0,-30],[6,-26],[11,-14],[9,0]].map(q=>jit(q,1)));return head(x,y,ang,1,shape(b,g)+shape(path([[-3,-26],[0,-34],[3,-26],[0,-24]]),c,1.5),k)};
+   let o=R()<.6?blade(100,470,rr(-.9,.9),rr(40,70),rr(14,22),rr(-.6,.6),g,3):'';
+   // a few leaves low on the stem
+   sides(ri(1,3)).forEach((sd,i)=>{o+=stemLeaf(st,rr(.06,.32),sd,rr(36,62),rr(13,19),rr(.2,.6),g)});
+   // sometimes a side stem carrying a nodding bud
+   let extra='';if(R()<.5){const sb=shoot(st,rr(.3,.55),R()<.5?1:-1,rr(90,160),rr(1.5,2.2),2.4,g);o+=shape(sb.d,g);extra=pb(sb.tip[0],sb.tip[1],sb.ang,rr(.7,.9))}
+   o+=shape(st.d,g);
+   if(bud)return o+extra+pb(st.tip[0],st.tip[1],st.ang,1);
+   const r=rr(30,40),sq=R()<.4?rr(.45,.65):rr(.8,1),off=R()*PI;let p='';
+   const pet=(a,k)=>{const pts=[[0,0]];for(let i=0;i<=8;i++){const t=-.8+1.6*i/8,rad=r*k*(1+.1*sin(i*2.3+off*5))*(1-.25*Math.abs(t));pts.push([sin(t)*rad,-cos(t)*rad])}
+     return`<g transform="rotate(${f(a*180/PI)})">${shape(path(pts.map(q=>jit(q,1.2)),true,.9),c,2.5)}</g>`};
+   p+=pet(off+PI*.5,rr(.85,1))+pet(off+PI*1.5,rr(.85,1))+pet(off,rr(.95,1.1))+pet(off+PI,rr(.9,1.05));
+   const cr=[];for(let i=0;i<8;i++){const a=i/8*PI*2;cr.push([cos(a)*r*.24*rr(.9,1.1),sin(a)*r*.24*rr(.9,1.1)])}p+=shape(path(cr),s,2.5);
+   for(let i=0;i<10;i++){const a=R()*PI*2,d=r*rr(.3,.45);p+=shape(path([[cos(a)*d-2,sin(a)*d],[cos(a)*d,sin(a)*d-2],[cos(a)*d+2,sin(a)*d],[cos(a)*d,sin(a)*d+2]]),s)}
+   return o+extra+head(st.tip[0],st.tip[1],st.ang+rr(-.3,.3),sq,p)},
+ allium(c,s,g){const st=stem(100,470,rr(-.22,.22),rr(310,440),rr(-.3,.3),rr(4,5),rr(3,4),g);
+   // the real stem is bare, so long strap leaves rise from the base and arch over
+   let o='';sides(ri(2,3)).forEach(sd=>{o+=blade(100+rr(-4,4),470,sd*rr(.08,.3),rr(130,200),rr(9,12),sd*rr(.35,.8),g,3)});
+   o+=shape(st.d,g);
+   const r=rr(20,26),n=ri(16,26),loose=rr(.9,1.2);let p='';
+   const star=(x,y,sz,rot)=>{const pts=[];for(let i=0;i<12;i++){const a=rot+i/12*PI*2,q=i%2?sz*.42:sz;pts.push([x+cos(a)*q,y+sin(a)*q])}return shape(path(pts.map(v=>jit(v,.4)),true,.5),c,1.8)};
+   const pts=[];for(let i=0;i<n;i++){const a=i*2.39996,d=r*Math.sqrt((i+.5)/n)*loose;pts.push([cos(a)*d+rr(-2,2),sin(a)*d+rr(-2,2)])}
+   pts.sort((a,b)=>a[1]-b[1]);for(const q of pts){p+=star(q[0],q[1],rr(7,10),R()*PI);if(R()<.35)p+=shape(path([[q[0]-1.3,q[1]],[q[0],q[1]-1.3],[q[0]+1.3,q[1]],[q[0],q[1]+1.3]]),s)}
+   return o+head(st.tip[0],st.tip[1]-r*.6,0,1,p)}};
+
+// a petal can carry a carved midrib, used only where it helps the flower read
+const pet=(pts,c,cut=2,rot=0,j=.8,vein=false)=>{let ty=0,by=-1e9,wx=0;for(const q of pts){ty=Math.min(ty,q[1]);by=Math.max(by,q[1]);wx=Math.max(wx,Math.abs(q[0]))}
+  const L=by-ty;let v='';if(vein&&L>19&&wx>4){const y0=by-L*.2,y1=by-L*rr(.66,.8),w=Math.min(1.25,wx*.11);v=shape(path([[0,y0],[w,(y0+y1)/2],[0,y1],[-w,(y0+y1)/2]],true,.5),'var(--ground)')}
+  return`<g transform="rotate(${f(rot*180/PI)})">${shape(path(pts.map(q=>jit(q,j))),c,cut)}${v}</g>`};
+// petal outlines, pointing up from radius r0: pointed, rounded, and toothed tips
+const ptl=(r0,L,w,tip=1)=>[[0,-r0*.6],[-w*.5,-r0-L*.3],[-w*.42,-r0-L*.78],[0,-r0-L*tip],[w*.42,-r0-L*.78],[w*.5,-r0-L*.3]];
+const rnd=(r0,L,w)=>[[0,-r0*.5],[-w*.42,-r0-L*.2],[-w*.5,-r0-L*.62],[-w*.28,-r0-L*.96],[w*.28,-r0-L*.96],[w*.5,-r0-L*.62],[w*.42,-r0-L*.2]];
+const notch=(r0,L,w)=>[[0,-r0*.5],[-w*.4,-r0-L*.25],[-w*.5,-r0-L*.8],[-w*.32,-r0-L],[-w*.1,-r0-L*.88],[w*.1,-r0-L],[w*.3,-r0-L*.9],[w*.5,-r0-L*.78],[w*.42,-r0-L*.25]];
+const bell=(w,h)=>[[-w*.2,0],[-w*.42,-h*.35],[-w*.5,-h*.78],[-w*.58,-h],[-w*.28,-h*.9],[0,-h*1.04],[w*.28,-h*.9],[w*.58,-h],[w*.5,-h*.78],[w*.42,-h*.35],[w*.2,0]];
+function disc(r,c,cut=2.5,n=9,cx=0,cy=0){const p=[];for(let i=0;i<n;i++){const a=i/n*PI*2,q=r*rr(.93,1.1);p.push([cx+cos(a)*q,cy+sin(a)*q])}return shape(path(p),c,cut)}
+function ring(n,fn,c,cut,off=R()*PI*2){let o='';[...Array(n).keys()].sort(()=>R()-.5).forEach(i=>{o+=pet(fn(i),c,cut,off+i/n*PI*2+rr(-.07,.07))});return o}
+const dia=(x,y,z,c)=>shape(path([[x-z,y],[x,y-z],[x+z,y],[x,y+z]]),c);
+// a carved sliver: negative space in the shape of a curved gouge
+function crescent(cx,cy,r,a0,a1,th){const A=[],B=[];for(let k=0;k<=12;k++){const t=k/12,a=a0+(a1-a0)*t,w=th*sin(PI*t);A.push([cx+cos(a)*(r+w/2),cy+sin(a)*(r+w/2)]);B.push([cx+cos(a)*(r-w/2),cy+sin(a)*(r-w/2)])}return shape(path(A.concat(B.reverse()),true,.8),'var(--ground)')}
+function fern(x,y,a,len,g){let o=blade(x,y,a,len,3,0,g,0);for(let i=1;i<=5;i++){const t=i/6,q=[x+sin(a)*len*t,y-cos(a)*len*t],sd=i%2?1:-1;o+=blade(q[0],q[1],a+sd*rr(.6,1),len*rr(.22,.32),rr(3,4.5),sd*.3,g,1.5)}return o}
+function compound(p,a,len,lw,pairs,g){const pt=t=>[p[0]+sin(a)*len*t,p[1]-cos(a)*len*t];let o=blade(p[0],p[1],a,len,2.4,0,g,0);
+  for(let j=0;j<pairs;j++){const q=pt(.35+j*.3);o+=blade(q[0],q[1],a-rr(.8,1.1),lw,lw*.62,.15,g,2)+blade(q[0],q[1],a+rr(.8,1.1),lw,lw*.62,-.15,g,2)}
+  const q=pt(.95);return o+blade(q[0],q[1],a+rr(-.1,.1),lw*1.1,lw*.66,0,g,2)}
+function palm(p,a,len,g){let o='';for(let i=-2;i<=2;i++)o+=blade(p[0],p[1],a+i*.38,len*(1-.15*Math.abs(i)),len*.22,i*.1,g,2);return o}
+function thorn(st,t,sd,g){const p=st.at(t),a=tangent(st,t),dx=sin(a),dy=-cos(a),nx=cos(a)*sd,ny=sin(a)*sd;
+  return shape(path([[p[0]-dx*3.5,p[1]-dy*3.5],[p[0]+nx*7+dx*3,p[1]+ny*7+dy*3],[p[0]+dx*3.5,p[1]+dy*3.5]],true,.3),g)}
+const spread=(n,a,b)=>i=>map(i,0,Math.max(1,n-1),a,b)+rr(-.03,.03);
+
+const SP2={
+ sunflower(c,s,g){const sd=R()<.5?1:-1,st=stem(100,470,rr(-.25,.25),rr(330,430),sd*rr(.3,1.1),rr(10,12),rr(7,8),g);let o='';
+   const ls=sides(ri(3,5)),at=spread(ls.length,.12,.66);ls.forEach((x,i)=>{o+=stemLeaf(st,at(i),x,rr(55,80),rr(36,50),rr(.2,.6),g)});
+   o+=shape(st.d,g);const r0=rr(19,23),L=rr(22,30),n=ri(20,26),w=rr(10,12.5),off=R()*PI*2;
+   let p=ring(n,()=>ptl(r0*.85,L*.9,w),c,2,off+PI/n)+ring(n,()=>ptl(r0,L*rr(.85,1.1),w),c,2,off)+disc(r0*1.12,s,2.5,11);
+   for(let i=0;i<26;i++){const a=i*2.39996,d=r0*.88*Math.sqrt((i+.5)/26);p+=dia(cos(a)*d,sin(a)*d,1.3,'var(--ground)')}
+   return o+head(st.tip[0],st.tip[1],st.ang+rr(-.3,.3),rr(.55,1),p,1.25)},
+ anemone(c,s,g){const st=stem(100,470,rr(-.35,.35),rr(280,410),rr(-.6,.6),rr(4,5),rr(3,3.6),g);let o='',ex='';
+   sides(ri(1,2)).forEach(x=>{o+=stemLeaf(st,rr(.04,.14),x,rr(40,60),rr(16,22),rr(.2,.5),g)});
+   const collar=(sm,t)=>{const q=sm.at(t),ta=tangent(sm,t);let w='';for(let i=0;i<5;i++)w+=blade(q[0],q[1],ta+map(i,0,4,-1.5,1.5)+rr(-.15,.15),rr(18,30),rr(5,7),rr(-.4,.4),g,2);return w};
+   const ah=(x,y,a,k)=>{const r=rr(9,12);let p=ring(ri(6,8),()=>rnd(5,rr(24,30),rr(20,26)),c,2.5)+disc(r,s,2.5,10);
+     for(let i=0;i<14;i++){const b=i/14*PI*2+rr(-.1,.1),d=r+rr(2,5);p+=dia(cos(b)*d,sin(b)*d,rr(1.5,2.2),s)}return head(x,y,a+rr(-.3,.3),rr(.6,1),p,k)};
+   // the frilled collar of leaves just below each flower
+   o+=collar(st,rr(.74,.84));
+   if(R()<.5){const sb=shoot(st,rr(.4,.6),R()<.5?1:-1,rr(90,150),rr(.2,.6),2.8,g);o+=collar(sb,rr(.6,.75))+shape(sb.d,g);ex=ah(sb.tip[0],sb.tip[1],sb.ang,rr(.8,.95))}
+   o+=shape(st.d,g);return o+ex+ah(st.tip[0],st.tip[1],st.ang,1.05)},
+ forgetmenot(c,s,g){const st=stem(100,470,rr(-.3,.3),rr(260,400),rr(-.7,.7),rr(3.4,4),rr(2.2,2.6),g);let o='',fl='';
+   const ls=sides(ri(3,5)),at=spread(ls.length,.1,.62);ls.forEach((x,i)=>{o+=stemLeaf(st,at(i),x,rr(22,36),rr(9,13),rr(.2,.5),g)});
+   const tips=[[st.tip,st.ang]];for(let i=0,m=ri(2,3);i<m;i++){const sb=shoot(st,rr(.45,.8),i%2?1:-1,rr(60,120),rr(.4,1),2,g);o+=shape(sb.d,g);tips.push([sb.tip,sb.ang])}
+   o+=shape(st.d,g);
+   // each tip uncurls into a spiral of florets, buds at the end of the curl
+   for(const[tp,a]of tips){const cs=R()<.5?1:-1,m=ri(6,9);let x=tp[0],y=tp[1],d=a;
+     for(let i=0;i<m;i++){const u=i/(m-1);d+=cs*.26;const step=rr(6.5,8.5);x+=sin(d)*step;y-=cos(d)*step;
+       fl+=u>.7?disc(rr(1.8,2.6),c,1,7,x,y):head(x,y,R()*6.3,rr(.75,1),ring(5,()=>rnd(1.2,rr(4.6,6),rr(5.5,6.5)),c,1.2)+disc(1.8,s,1.1,7),1.0*(1-u*.3))}}
+   return o+fl},
+ snowdrop(c,s,g){let o='',fl='';
+   for(let i=0,m=ri(3,4);i<m;i++){const x=i%2?1:-1;o+=blade(100+x*rr(1,4),470,x*rr(.04,.3),rr(140,230),rr(7,9),x*rr(.1,.4),g,2.5)}
+   // a clump: several fine stems, each ending in a small white drop on an arched stalk
+   const n=ri(2,4),drop=(LL,ww)=>[[0,0],[-ww*.32,-LL*.3],[-ww*.5,-LL*.66],[-ww*.3,-LL*.94],[rr(-1,1),-LL],[ww*.3,-LL*.94],[ww*.5,-LL*.66],[ww*.32,-LL*.3]];
+   for(let i=0;i<n;i++){const st=stem(100+rr(-4,4),470,map(i,0,Math.max(1,n-1),-.16,.16)+rr(-.05,.05),rr(220,380),rr(-.18,.18),rr(2.4,2.9),rr(1.8,2.1),g);
+     const sd=R()<.5?1:-1,pd=stem(st.tip[0],st.tip[1],st.ang+sd*1.05,rr(30,38),sd*rr(1.7,2.1),1.6,1.2,g);
+     o+=shape(st.d,g)+blade(st.tip[0],st.tip[1]+3,st.ang-sd*.12,rr(11,15),3.2,-sd*.1,g,1.2)+shape(pd.d,g);
+     const L=rr(28,34),w=rr(10,12);
+     const p=pet(drop(L*rr(.96,1.04),w*.95),c,1.6,rr(-.06,.06),1.1)+disc(rr(1.6,2.1),s,.6,6,rr(-1,1),-L*rr(.8,.86))+pet(drop(L*rr(.9,1),w),c,1.6,-rr(.14,.4),1.1)+pet(drop(L*rr(.9,1),w),c,1.6,rr(.14,.4),1.1)+disc(2.6,g,1,8,0,-1);
+     fl+=head(pd.tip[0],pd.tip[1],PI+rr(-.15,.15),1,p,rr(1.05,1.25))}
+   return o+fl},
+ crocus(c,s,g){const st=stem(100,470,rr(-.2,.2),rr(70,130),rr(-.3,.3),rr(5,6),rr(4.4,5.2),g);let o='',front='';
+   // low to the ground and nestled in grassy blades, some of which cross in front of the flower
+   for(let i=0,m=ri(5,7);i<m;i++){const x=i%2?1:-1,bl=blade(100+rr(-5,5),470,x*rr(.02,.32),rr(110,190),rr(4,6),x*rr(.05,.4),g,2);if(i<2)front+=bl;else o+=bl}
+   o+=shape(st.d,g);const L=rr(34,42),w=rr(22,26),open=R()<.85,sp=open?rr(.38,.62):rr(.16,.24);
+   let p=pet(ptl(0,L,w,1.05),c,2,-sp)+pet(ptl(0,L,w,1.05),c,2,sp);
+   if(open)for(const x of[-.12,0,.12])p+=pet([[-1.6,-L*.25],[0,-L*.72],[1.6,-L*.25]],s,1.5,x);
+   p+=pet(ptl(0,L*rr(.9,.98),w*rr(.85,.95),1.05),c,2.5,rr(-.06,.06));
+   return o+head(st.tip[0],st.tip[1],st.ang+rr(-.15,.15),1,p,1.05)+front},
+ calpoppy(c,s,g){const st=stem(100,470,rr(-.35,.35),rr(260,400),rr(-.6,.6),rr(3.2,3.8),rr(2.2,2.6),g);let o='',ex='';
+   for(let i=0,m=ri(2,3);i<m;i++)o+=fern(100+rr(-3,3),470,(i%2?1:-1)*rr(.2,.8),rr(60,110),g);
+   const t=rr(.25,.5),q=st.at(t);o+=fern(q[0],q[1],tangent(st,t)+(R()<.5?1:-1)*rr(.6,1),rr(40,60),g);
+   const bud=(x,y,a,k)=>head(x,y,a,1,shape(path([[-4,0],[-5.5,-10],[-3,-22],[0,-27],[3,-22],[5.5,-10],[4,0]].map(v=>jit(v,.6))),g,1.5)+shape(path([[-2.2,-17],[0,-25],[2.2,-17]]),c,1),k);
+   if(R()<.6){const sb=shoot(st,rr(.45,.7),R()<.5?1:-1,rr(60,120),rr(.2,.8),2,g);o+=shape(sb.d,g);ex=bud(sb.tip[0],sb.tip[1],sb.ang,rr(.8,1))}
+   o+=shape(st.d,g);const L=rr(27,33),off=R()*PI;let p='';
+   // four fan-shaped petals with frilled edges, gaps of open space between them, and a couple of fine creases each
+   for(let i=0;i<4;i++){const pts=[[0,-3]];for(let j=0;j<=12;j++){const t=map(j,0,12,-.68,.68),rad=L*(j%2?rr(.95,.97):rr(.99,1.02))*(1-.08*Math.abs(t)/.68);pts.push([sin(t)*rad,-cos(t)*rad])}
+     let cr='';for(const t of[-.24,.24]){const a0=L*.3,a1=L*rr(.7,.82),m=(a0+a1)/2;cr+=shape(path([[sin(t)*a0,-cos(t)*a0],[sin(t)*m+cos(t)*.7,-cos(t)*m+sin(t)*.7],[sin(t)*a1,-cos(t)*a1],[sin(t)*m-cos(t)*.7,-cos(t)*m-sin(t)*.7]],true,.5),'var(--ground)')}
+     p+=`<g transform="rotate(${f((off+i*PI/2+rr(-.08,.08))*180/PI)})">${shape(path(pts.map(v=>jit(v,.25)),true,1.2),c,1.6)}${cr}</g>`}
+   for(let i=0;i<10;i++)p+=pet([[-.8,-1],[0,-rr(5,8)],[.8,-1]],s,.6,R()*PI*2);
+   return o+ex+head(st.tip[0],st.tip[1],st.ang+rr(-.2,.2),rr(.55,.95),p,1.15)},
+ lavender(c,s,g){let o='',sp='';const sts=[stem(100,470,rr(-.15,.15),rr(300,420),rr(-.3,.3),3,2.2,g)];
+   for(let i=0,m=ri(1,2);i<m;i++){const x=i%2?1:-1;sts.push(stem(100+x*rr(1,3),470,x*rr(.15,.4),rr(220,340),x*rr(.1,.4),2.6,2,g))}
+   for(const st of sts)for(let i=0;i<3;i++){const t=rr(.04,.3);o+=stemLeaf(st,t,1,rr(16,28),rr(3.5,5),.1,g)+stemLeaf(st,t,-1,rr(16,28),rr(3.5,5),-.1,g)}
+   // whorls of tiny florets stacked up the top of each stem, tighter toward the tip
+   for(const st of sts){o+=shape(st.d,g);const m=ri(8,12);
+     for(let i=0;i<m;i++){const t=.55+.45*Math.pow(i/(m-1),.7),q=st.at(t),a=tangent(st,t),k=1-.35*i/m;
+       // each floret is a tiny tube with a flared, two-lobed tip, angled up and out, with a dark calyx at its base
+       for(let b=0,nb=ri(4,6);b<nb;b++){const sd=b%2?1:-1,ang=a+sd*rr(.35,1.05),L=rr(12,16)*k,x=q[0]+cos(a)*sd*rr(0,2.5)*k,y=q[1]+sin(a)*sd*rr(0,2.5)*k+rr(-2,2);
+         const fl=[[-1.7,0],[-2,-L*.58],[-4.2,-L*.84],[-2.6,-L*1.06],[0,-L*.9],[2.6,-L*1.06],[4.2,-L*.84],[2,-L*.58],[1.7,0]];
+         sp+=`<g transform="translate(${f(x)} ${f(y)}) rotate(${f(ang*180/PI)})">${shape(path(fl.map(v=>jit(v,.25)),true,.7),c,.9)}${disc(2.2*k+.5,s,.5,6,0,-L*.18)}</g>`}}}
+   return o+sp},
+ hibiscus(c,s,g){let o='',bd='',fl='';
+   // a hardy hibiscus is a shrub: several leafy canes from one crown, buds clustered at the tips, a few huge blooms facing out
+   const bloom=(x,y,a,k)=>{const off=R()*PI*2,L=rr(38,42);let p='';
+     const fan=()=>{const W=L*rr(1.05,1.2),pts=[[-W*.1,0],[-W*.4,-L*.32],[-W*.52,-L*.68]];for(let i=0;i<=6;i++){const t=i/6;pts.push([map(t,0,1,-W*.44,W*.44),-L*(.9+.1*sin(PI*t))*(i%2?rr(.975,.99):rr(1,1.015))])}pts.push([W*.52,-L*.68],[W*.4,-L*.32],[W*.1,0]);return pts};
+     for(let i=0;i<5;i++)p+=pet(fan(),c,2.2,off+i*PI*2/5+rr(-.05,.05),.7);
+     // the deep red eye, reaching a little way up each petal
+     const ey=[];for(let i=0;i<10;i++){const t=off+i*PI/5,r=i%2?rr(8.5,9.5):rr(10.5,12);ey.push([sin(t)*r,-cos(t)*r])}p+=shape(path(ey),s,1);
+     // a slim pale column with a crown of red stigmas
+     const lx=rr(-4,4),cl=rr(14,17);p+=shape(path([[-1.6,0],[lx-1.1,-cl],[lx+1.1,-cl],[1.6,0]],true,.6),c,.8);
+     for(let i=0;i<5;i++){const t=i/5*PI*2;p+=disc(1.3,s,.4,6,lx+cos(t)*2.4,-cl-1.5+sin(t)*2.4)}
+     return head(x,y,a,rr(.8,1),p,k)};
+   const bud=(x,y,a,k,open)=>head(x,y,a,1,shape(path([[-4,0],[-5.5,-7],[-3,-14],[0,-17],[3,-14],[5.5,-7],[4,0]].map(v=>jit(v,.4))),open?c:g,1.2)+(open?blade(0,0,-.35,11,6,0,g,1)+blade(0,0,.35,11,6,0,g,1):'')+blade(0,0,-1,6,2.5,0,g,.6)+blade(0,0,1,6,2.5,0,g,.6),k);
+   const leaf=(q,b,L)=>blade(q[0],q[1],b,L,L*rr(.62,.72),rr(-.15,.15),g,2.5);
+   const n=ri(3,5),canes=[];for(let i=0;i<n;i++){const u=map(i,0,n-1,-1,1);canes.push(stem(100+u*rr(4,10),470,u*rr(.1,.2)+rr(-.04,.04),rr(360,440)*(1-.12*Math.abs(u)),u*rr(.1,.3),rr(4.5,5.5),rr(2.6,3.2),g))}
+   canes.forEach(st=>{o+=shape(st.d,g);
+     for(let j=0,m=ri(4,6);j<m;j++){const t=map(j,0,m-1,.3,.92)+rr(-.04,.04),sd=j%2?1:-1;o+=leaf(st.at(t),tangent(st,t)+sd*rr(.6,1),rr(34,50)*(1.1-t*.35))}
+     // a tight cluster of buds where the cane ends
+     for(let j=0,m=ri(2,4);j<m;j++)bd+=bud(st.tip[0]+rr(-5,5),st.tip[1]+rr(-3,6),st.ang+rr(-.6,.6),rr(.6,.85),R()<.25)});
+   // one to three open blooms, each as wide as a dinner plate against the leaves
+   const ord=[...canes.keys()].sort(()=>R()-.5),nb=ri(2,Math.min(3,n)),put=[];
+   for(let j=0;j<ord.length&&put.length<nb;j++){const st=canes[ord[j]],t=rr(.66,.9),q=st.at(t),sd=R()<.5?1:-1,a=tangent(st,t),x=q[0]+cos(a)*sd*rr(16,30),y=q[1]+sin(a)*sd*rr(16,30)-8;
+     if(put.some(([u,v])=>Math.hypot(u-x,v-y)<82))continue;put.push([x,y]);
+     fl+=bloom(x,y,st.ang*.4+rr(-.3,.3),rr(.95,1.15))}
+   return o+bd+fl},
+ aster(c,s,g){const st=stem(100,470,rr(-.3,.3),rr(260,400),rr(-.6,.6),rr(4,4.6),rr(2.6,3),g);let o='',hs='';
+   const ls=sides(ri(3,5)),at=spread(ls.length,.1,.6);ls.forEach((x,i)=>{o+=stemLeaf(st,at(i),x,rr(30,48),rr(7,10),rr(.2,.5),g)});
+   const ah=(x,y,a,k)=>head(x,y,a+rr(-.4,.4),rr(.6,1),ring(ri(24,32),()=>ptl(5,rr(12,17),rr(3.4,4.4)),c,1.4)+disc(5.5,s,1.8,9),k);
+   for(let i=0,m=ri(2,4);i<m;i++){const sb=shoot(st,rr(.5,.85),i%2?1:-1,rr(45,105),rr(.2,.6),2,g);o+=shape(sb.d,g);hs+=ah(sb.tip[0],sb.tip[1],sb.ang,rr(.7,.9))}
+   o+=shape(st.d,g);return o+hs+ah(st.tip[0],st.tip[1],st.ang,1)},
+ delphinium(c,s,g){const st=stem(100,470,rr(-.15,.15),rr(340,440),rr(-.3,.3),rr(6,7),rr(3.5,4),g);let o='',fl='';
+   for(let i=0,m=ri(2,3);i<m;i++){const t=rr(.04,.3);o+=palm(st.at(t),tangent(st,t)+(i%2?1:-1)*rr(.7,1.1),rr(34,50),g)}
+   o+=shape(st.d,g);const m=Math.round(ri(11,15)*Math.max(1,STEMX));
+   // open florets up the top half of the stem, buds at the tip
+   for(let i=0;i<m;i++){const u=i/(m-1),t=.5+.5*u,q=st.at(t),a=tangent(st,t),sd=i%2?1:-1,d=rr(5,11)*(1-u*.6),x=q[0]+cos(a)*sd*d,y=q[1]+sin(a)*sd*d;
+     fl+=u>.78?disc(rr(2.6,3.6)*(1.2-u*.4),c,1.2,7,x,y):head(x,y,R()*6.3,rr(.7,1),ring(5,()=>rnd(1.5,rr(7,9),rr(7.5,9)),c,1.3)+disc(2.2,s,1,7),1.3*(1-u*.4))}
+   return o+fl},
+ calendula(c,s,g){const st=stem(100,470,rr(-.3,.3),rr(260,390),rr(-.6,.6),rr(4.5,5.5),rr(3,3.6),g);let o='',hs='';
+   const ls=sides(ri(3,4)),at=spread(ls.length,.1,.6);ls.forEach((x,i)=>{o+=stemLeaf(st,at(i),x,rr(32,50),rr(11,15),rr(.2,.5),g)});
+   const ch=(x,y,a,k)=>{const n=ri(16,22),r0=rr(7,9),L=rr(20,26),w=rr(6.5,8.5),off=R()*PI*2;return head(x,y,a+rr(-.35,.35),rr(.6,1),ring(n,()=>notch(r0,L,w),c,1.8,off)+ring(n-3,()=>rnd(r0*.7,L*.62,w*.95),c,1.8,off+PI/n)+disc(r0*1.05,s,2,9),k)};
+   if(R()<.55){const sb=shoot(st,rr(.4,.65),R()<.5?1:-1,rr(70,140),rr(.2,.7),3,g);o+=shape(sb.d,g);hs+=ch(sb.tip[0],sb.tip[1],sb.ang,rr(.8,1))}
+   o+=shape(st.d,g);return o+hs+ch(st.tip[0],st.tip[1],st.ang,1.25)},
+ lilyvalley(c,s,g){let o='',fl='';
+   for(const x of[-1,1])o+=blade(100+x*2,470,x*rr(.03,.15),rr(130,180),rr(17,23),x*rr(.05,.25),g,3);
+   // plump bells with a flared, scalloped rim
+   const rb=(w,h)=>[[-w*.24,0],[-w*.48,-h*.28],[-w*.54,-h*.68],[-w*.62,-h*.97],[-w*.36,-h*.9],[-w*.18,-h*1.01],[0,-h*.91],[w*.18,-h*1.01],[w*.36,-h*.9],[w*.62,-h*.97],[w*.54,-h*.68],[w*.48,-h*.28],[w*.24,0]];
+   // two or three stalks from one clump, mostly upright, nodding at the tip
+   const ns=ri(2,3);for(let si=0;si<ns;si++){const sd=si%2?1:-1,st=stem(100+rr(-4,4),470,map(si,0,Math.max(1,ns-1),-.14,.14)+rr(-.05,.05),rr(250,350),sd*rr(.5,.95),2.6,1.7,g);o+=shape(st.d,g);
+     // the stalk's tip curls over and ends in a small hanging bud, never a bare point
+     {const T=st.tip,a0=st.ang,dx=sin(a0),dy=-cos(a0),hx=T[0]+dx*7+sd*5,hy=T[1]+dy*7,ex=T[0]+dx*6+sd*10,ey=T[1]+dy*2+5;
+      fl+=`<path d="M${f(T[0])} ${f(T[1])}Q${f(hx)} ${f(hy)} ${f(ex)} ${f(ey)}" stroke="${g}" stroke-width="1.4" fill="none" stroke-linecap="round"/>`+head(ex,ey,PI+rr(-.2,.2),1,shape(path(rb(rr(9,10),rr(8,9)).map(v=>jit(v,.3)),true,.85),c,1.1),rr(.55,.7))}
+     // bells hang on both sides at uneven spacing, each from its own hooked stalk of a different length
+     const ts=[];for(let i=0,m=ri(9,13);i<m;i++)ts.push(rr(.42,1));ts.sort((x,y)=>x-y);
+     ts.forEach((t,i)=>{const q=st.at(t),a=tangent(st,t),side=R()<.5?1:-1,L=rr(9,19)*(1.15-t*.5),ox=cos(a)*side,oy=sin(a)*side;
+       const ex=q[0]+ox*L*1.05,ey=q[1]+oy*L*1.05+L*rr(.3,.55),cx=q[0]+ox*L*.8-sin(a)*L*.35,cy=q[1]+oy*L*.8+cos(a)*(-L*.35);
+       fl+=`<path d="M${f(q[0])} ${f(q[1])}Q${f(cx)} ${f(cy)} ${f(ex)} ${f(ey)}" stroke="${g}" stroke-width="1.1" fill="none"/>`;
+       const k=rr(.85,1.2)*(1.25-t*.4);
+       fl+=t>.9?disc(rr(2.4,3.2)*k,c,.8,8,ex,ey+2.5):head(ex,ey,PI+rr(-.25,.25),1,shape(path(rb(rr(11,13),rr(10,12)).map(v=>jit(v,.35)),true,.85),c,1.2),k)})}
+   return o+fl},
+ cosmos(c,s,g){const st=stem(100,470,rr(-.35,.35),rr(290,420),rr(-.8,.8),rr(3,3.6),rr(2,2.4),g);let o='',hs='';
+   for(let i=0,m=ri(3,4);i<m;i++){const t=rr(.1,.6);o+=fern(...st.at(t),tangent(st,t)+(i%2?1:-1)*rr(.5,.9),rr(30,48),g)}
+   const kh=(x,y,a,k)=>head(x,y,a+rr(-.4,.4),rr(.6,1),ring(8,()=>notch(4,rr(26,32),rr(15,19)),c,2)+disc(5.5,s,2,9),k);
+   for(let i=0,m=ri(1,2);i<m;i++){const sb=shoot(st,rr(.5,.8),i%2?1:-1,rr(70,150),rr(.3,.8),1.8,g);o+=shape(sb.d,g);
+     hs+=R()<.4?head(sb.tip[0],sb.tip[1],sb.ang,1,shape(path([[-4,0],[-5,-8],[0,-13],[5,-8],[4,0]]),g,1.2),1):kh(sb.tip[0],sb.tip[1],sb.ang,rr(.7,.9))}
+   o+=shape(st.d,g);return o+hs+kh(st.tip[0],st.tip[1],st.ang,1)},
+ zinnia(c,s,g){const st=stem(100,470,rr(-.25,.25),rr(270,390),rr(-.4,.4),rr(5,6),rr(4,4.6),g);let o='';
+   for(let i=0,m=ri(2,3);i<m;i++){const t=map(i,0,Math.max(1,m-1),.18,.6)+rr(-.03,.03);o+=stemLeaf(st,t,1,rr(30,46),rr(13,17),.2,g)+stemLeaf(st,t,-1,rr(30,46),rr(13,17),-.2,g)}
+   o+=shape(st.d,g);const off=R()*PI*2;
+   let p=ring(ri(14,17),()=>rnd(6,rr(22,26),rr(10,12)),c,2,off)+ring(ri(12,14),()=>rnd(5,rr(15,18),rr(9,11)),c,2,off+.2)+ring(ri(9,11),()=>rnd(4,rr(9,11),rr(7.5,9)),c,2,off+.4)+disc(5,c,1.6,8);
+   for(let i=0;i<6;i++){const a=i/6*PI*2+rr(-.2,.2);p+=dia(cos(a)*3.6,sin(a)*3.6,1.7,s)}
+   return o+head(st.tip[0],st.tip[1],st.ang+rr(-.3,.3),rr(.55,.95),p,1.15)},
+ peony(c,s,g){const st=stem(100,470,rr(-.25,.25),rr(260,370),rr(-.6,.6),rr(6,7),rr(4.5,5.2),g);let o='',ex='';
+   const ls=sides(ri(2,3)),at=spread(ls.length,.15,.55);ls.forEach((x,i)=>{const t=at(i),q=st.at(t),b=tangent(st,t)+x*rr(.55,.9);
+     o+=blade(q[0],q[1],b,rr(40,56),rr(14,18),x*.2,g,2.5)+blade(q[0],q[1],b-.45,rr(34,46),rr(12,15),x*.2,g,2.5)+blade(q[0],q[1],b+.45,rr(34,46),rr(12,15),x*.2,g,2.5)});
+   if(R()<.5){const sb=shoot(st,rr(.5,.75),R()<.5?1:-1,rr(50,100),rr(.2,.7),3,g);o+=shape(sb.d,g);ex=head(sb.tip[0],sb.tip[1],sb.ang,1,disc(rr(9,12),c,1.8,9,0,-9)+blade(0,0,-.6,12,6,0,g,1)+blade(0,0,.6,12,6,0,g,1),1)}
+   o+=shape(st.d,g);
+   // a fan-shaped petal with a ruffled top edge
+   const ruf=(w,h,nb)=>{const pts=[[-w*.16,0],[-w*.46,-h*.42]];for(let i=0;i<=nb*2;i++){const t=i/(nb*2);pts.push([map(t,0,1,-w*.5,w*.5),-h*(.84+.16*sin(PI*t))*(i%2?rr(.88,.93):rr(.98,1.03))])}pts.push([w*.46,-h*.42],[w*.16,0]);return pts};
+   const pt=(pts,rot,x,y,cut=2.2)=>`<g transform="translate(${f(x)} ${f(y)}) rotate(${f(rot*180/PI)})">${shape(path(pts.map(v=>jit(v,.5)),true,.9),c,cut)}</g>`;
+   let p=blade(0,-2,PI-.7,14,5,-.2,g,1.5)+blade(0,-2,PI+.7,14,5,.2,g,1.5);
+   // a wide outer ring of ruffled petals spreading to the sides
+   for(const a0 of[-2.25,2.25,-1.75,1.75,-1.25,1.25])p+=pt(ruf(rr(32,38),rr(34,40),ri(3,4)),a0+rr(-.1,.1),0,-12);
+   // a few tall petals standing up at the back
+   for(const a0 of[-.5,.5,0])p+=pt(ruf(rr(24,28),rr(34,40),ri(2,3)),a0+rr(-.08,.08),0,-10);
+   // a cluster of small rounded petals at the heart
+   for(let i=0;i<ri(14,18);i++){const b=rr(-.9,.9),d=rr(0,10);p+=pet([[-3,0],[-3.6,-6],[0,-10],[3.6,-6],[3,0]],s,1.1,b,.4).replace('<g transform="','<g transform="translate('+f(sin(b)*d)+' '+f(-24-cos(b)*d*.4)+') ')}
+   // a bowl of cupped petals in front, curving up around the center
+   for(const a0 of[-.85,.85])p+=pt(ruf(rr(30,34),rr(24,28),3),a0+rr(-.08,.08),0,8);
+   for(const a0 of[-.38,.38,0])p+=pt(ruf(rr(26,30),rr(26,30),3),a0+rr(-.08,.08),rr(-2,2),10);
+   p=`<g transform="scale(1.08 .76)">${p}</g>`;
+   return o+ex+head(st.tip[0],st.tip[1],st.ang+rr(-.2,.2),1,p,1.2)},
+ tigerlily(c,s,g){const W='#fbf7ee',st=stem(100,470,rr(-.12,.12),rr(370,440),rr(-.25,.25),rr(5,6),rr(3.6,4.2),g);let o='',fl='';
+   // a long bare stem, with a few broad pointed leaves only near the top
+   for(let i=0,m=ri(3,5);i<m;i++){const t=map(i,0,m-1,.56,.86)+rr(-.03,.03),x=i%2?1:-1;o+=stemLeaf(st,t,x,rr(44,60),rr(12,16),x*.15,g)}
+   // a stargazer: six pointed petals, white at the edges with a pink band down the middle and dark freckles
+   const sg=(x,y,a,k)=>{let p='',q='';const off=R()*PI*2;
+     for(let i=0;i<6;i++){const b=off+i/6*PI*2+rr(-.08,.08),L=rr(34,40)*(i%2?.92:1),w=rr(14,16),cu=rr(-.3,.3);
+       const pts=[[0,-2],[-w*.5,-L*.3],[-w*.42,-L*.66],[-w*.12+cu*6,-L*.92],[cu*10,-L*1.02],[w*.18+cu*6,-L*.9],[w*.42,-L*.6],[w*.5,-L*.3]];
+       const band=[[0,-3],[-w*.2,-L*.3],[-w*.16,-L*.62],[cu*6,-L*.86],[w*.16,-L*.62],[w*.2,-L*.3]];
+       let sp='';for(let j=0,m=ri(4,7);j<m;j++){const t=rr(.15,.55);sp+=disc(rr(.7,1.1),s,.2,5,rr(-w*.22,w*.22),-L*t)}
+       const g1=`<g transform="rotate(${f(b*180/PI)})">${shape(path(pts.map(v=>jit(v,.5))),W,1.6)}${shape(path(band.map(v=>jit(v,.4))),c,.6)}${sp}</g>`;
+       if(i%2)p+=g1;else q+=g1}
+     // stamens: fine filaments ending in dark anthers, and one longer pistil
+     let st2='';for(let i=0;i<6;i++){const b=rr(-1.1,1.1),L=rr(16,22);st2+=`<path d="M0 0Q${f(sin(b)*L*.4)} ${f(-L*.6)} ${f(sin(b)*L)} ${f(-cos(b)*L)}" stroke="${g}" stroke-width=".9" fill="none"/>`+shape(path([[sin(b)*L-2.2,-cos(b)*L],[sin(b)*L,-cos(b)*L-1],[sin(b)*L+2.2,-cos(b)*L],[sin(b)*L,-cos(b)*L+1]]),s)}
+     const pb=rr(-.4,.4);st2+=`<path d="M0 0L${f(sin(pb)*24)} ${f(-cos(pb)*24)}" stroke="${g}" stroke-width="1.1"/>`+disc(1.8,g,.3,6,sin(pb)*25,-cos(pb)*25);
+     return head(x,y,a,rr(.78,1),p+q+disc(3,g,.5,7)+st2,k)};
+   // the same flower seen from the side: a flared trumpet whose pointed petals curl back at the tips
+   const side=(x,y,a,k,sd)=>{let p='';const pet6=(ang,L,w,cu,front)=>{
+       const pts=[[-w*.18,0],[-w*.5,-L*.32],[-w*.4,-L*.68],[-w*.1+cu*8,-L*.92],[cu*15,-L*1.02],[w*.2+cu*8,-L*.88],[w*.42,-L*.6],[w*.5,-L*.3],[w*.18,0]];
+       const band=[[0,-2],[-w*.2,-L*.3],[-w*.15,-L*.6],[cu*7,-L*.84],[w*.15,-L*.6],[w*.2,-L*.3]];
+       let sp='';if(front)for(let j=0,m=ri(3,6);j<m;j++)sp+=disc(rr(.7,1.1),s,.2,5,rr(-w*.2,w*.2),-L*rr(.15,.5));
+       return`<g transform="rotate(${f(ang*180/PI)})">${shape(path(pts.map(v=>jit(v,.4))),W,1.5)}${shape(path(band.map(v=>jit(v,.3))),c,.5)}${sp}</g>`};
+     // the two petals behind, then the throat, then stamens, then the petals in front
+     p+=pet6(-.55,rr(34,38),rr(11,13),-rr(.3,.5),false)+pet6(.55,rr(34,38),rr(11,13),rr(.3,.5),false);
+     p+=shape(path([[-3.5,4],[-5,-8],[5,-8],[3.5,4]]),W,1);
+     for(let i=0;i<5;i++){const b=rr(-.28,.28),L=rr(30,38);p+=`<path d="M0 -4Q${f(sin(b)*L*.3)} ${f(-L*.6)} ${f(sin(b)*L)} ${f(-cos(b)*L)}" stroke="${g}" stroke-width=".9" fill="none"/>`+shape(path([[sin(b)*L-2,-cos(b)*L],[sin(b)*L,-cos(b)*L-1],[sin(b)*L+2,-cos(b)*L],[sin(b)*L,-cos(b)*L+1]]),s)}
+     p+=pet6(-1.05,rr(36,40),rr(12,14),-rr(.6,.9),true)+pet6(1.05,rr(36,40),rr(12,14),rr(.6,.9),true)+pet6(rr(-.15,.15),rr(32,36),rr(12,14),rr(-.2,.2),true);
+     return head(x,y,a,1,p,k)};
+   const n=ri(2,3);for(let i=0;i<n;i++){const t=map(i,0,Math.max(1,n-1),.66,.88)+rr(-.02,.02),sd=i%2?1:-1,sb=shoot(st,t,sd,rr(45,70),rr(.7,1.1),2.4,g);o+=shape(sb.d,g);
+     // about half the flowers turn to show their profile
+     fl+=R()<.5?side(sb.tip[0],sb.tip[1],sb.ang+sd*rr(.7,1.2),rr(.95,1.1),sd):sg(sb.tip[0],sb.tip[1],sb.ang+sd*rr(.1,.4),rr(.95,1.1))}
+   o+=shape(st.d,g);
+   // a long closed bud at the very top, pale with a blush of pink
+   fl+=head(st.tip[0],st.tip[1],st.ang+rr(-.15,.15),1,shape(path([[-4,0],[-6,-12],[-5,-26],[-1.5,-36],[0,-38],[1.5,-36],[5,-26],[6,-12],[4,0]].map(v=>jit(v,.4))),W,1.2)+shape(path([[-2,-4],[-2.6,-18],[0,-32],[2.6,-18],[2,-4]]),c,.4),rr(.9,1.05));
+   return o+fl},
+};
+const SP3={
+ yarrow(c,s,g){const st=stem(100,470,rr(-.25,.25),rr(280,400),rr(-.5,.5),rr(4,4.6),rr(3,3.4),g);let o='',fl='';
+   for(let i=0,m=ri(3,4);i<m;i++){const t=rr(.08,.6);o+=fern(...st.at(t),tangent(st,t)+(i%2?1:-1)*rr(.5,.85),rr(36,56),g)}
+   // fine rays fan out from one point to a flat-topped umbrella of tiny florets
+   const cl=(tp,a,k)=>{let p='',fl2='';const W=rr(44,56),rays=ri(5,7);
+     for(let i=0;i<rays;i++){const u=map(i,0,rays-1,-1,1),x=u*W*.42+rr(-2,2),y=-rr(15,19)-(1-Math.abs(u))*3;p+=`<path d="M0 0Q${f(x*.25)} ${f(y*.75)} ${f(x)} ${f(y)}" stroke="${g}" stroke-width="1" fill="none"/>`;
+       for(let j=0,nn=ri(7,10);j<nn;j++){const fx=x+rr(-5.5,5.5),fy=y-rr(0,4)+rr(-1.2,1.2);fl2+=disc(rr(1.7,2.3),c,.5,6,fx,fy);if(R()<.3)fl2+=disc(.6,s,.2,5,fx,fy)}}
+     return head(tp[0],tp[1],a*.3,1,p+fl2,k)};
+   for(let i=0,m=ri(0,2);i<m;i++){const sb=shoot(st,rr(.55,.8),i%2?1:-1,rr(50,100),rr(.2,.5),2.4,g);o+=shape(sb.d,g);fl+=cl(sb.tip,sb.ang,rr(1,1.2))}
+   o+=shape(st.d,g);return o+fl+cl(st.tip,st.ang,1.45)},
+ bishop(c,s,g){const st=stem(100,470,rr(-.25,.25),rr(290,410),rr(-.6,.6),rr(4,4.8),rr(3,3.4),g);let o='',fl='';
+   for(let i=0,m=ri(3,4);i<m;i++){const t=rr(.08,.55);o+=fern(...st.at(t),tangent(st,t)+(i%2?1:-1)*rr(.5,.9),rr(34,52),g)}
+   // an umbrella of fine rays, each ending in a tiny cluster: lace from a distance
+   // seen from the side or above, a head is a full rounded dome of tiny clusters with small gaps between them;
+   // now and then one is seen from below, as a fan of rays. Fine thread-like bracts sit under each head.
+   const um=(tp,a,k)=>{let p='';const R0=rr(30,36),below=R()<.25;
+     for(let i=0;i<ri(4,6);i++){const b=PI+rr(-1.1,1.1),l=rr(9,15);p+=`<path d="M0 0Q${f(sin(b)*l*.4+rr(-2,2))} ${f(-cos(b)*l*.6)} ${f(sin(b)*l)} ${f(-cos(b)*l)}" stroke="${g}" stroke-width=".7" fill="none"/>`}
+     if(below){const n=ri(13,18);
+       for(let i=0;i<n;i++){const b=map(i,0,n-1,-1.45,1.45)+rr(-.05,.05),l=R0*rr(.94,1.04),ex=sin(b)*l,ey=-cos(b)*l*.95,nn=ri(6,9);
+         p+=`<path d="M0 0Q${f(ex*.45)} ${f(ey*.6)} ${f(ex)} ${f(ey)}" stroke="${g}" stroke-width="1.1" fill="none"/>`;
+         for(let j=0;j<nn;j++){const d=b+rr(-.9,.9),r2=rr(1.5,4.8);p+=disc(rr(1.7,2.4),c,.6,6,ex+sin(d)*r2,ey-cos(d)*r2)}}
+       return head(tp[0],tp[1],a*.5,1,p,k)}
+     const n=ri(38,48),cy=-R0*rr(.25,.35),pts=[];
+     // fill the dome evenly: random spots, each kept only if it leaves a little gap from the others
+     for(let tries=0;tries<900&&pts.length<n;tries++){const r=R0*Math.sqrt(R()),ang=rr(PI-.28,2*PI+.28),x=cos(ang)*r*1.08,y=cy+sin(ang)*r*.92;if(pts.every(q=>Math.hypot(q[0]-x,q[1]-y)>7.2))pts.push([x,y])}
+     for(let i=0;i<ri(4,6);i++){const e=pts[Math.floor(R()*pts.length)];if(e&&e[1]>cy-R0*.3)p+=`<path d="M0 0L${f(e[0]*.9)} ${f(e[1])}" stroke="${g}" stroke-width="1" fill="none"/>`}
+     pts.sort((u,v)=>u[1]-v[1]);
+     for(const[x,y]of pts){for(let j=0,nn=ri(12,15);j<nn;j++){const d=j*2.39996+R(),r2=3.5*Math.sqrt((j+.5)/nn);p+=disc(rr(1.55,1.95),c,.35,6,x+cos(d)*r2,y+sin(d)*r2*.9)}}
+     return head(tp[0],tp[1],a*.5,1,p,k)};
+   for(let i=0,m=ri(1,2);i<m;i++){const sb=shoot(st,rr(.55,.8),i%2?1:-1,rr(60,110),rr(.2,.6),2.4,g);o+=shape(sb.d,g);fl+=um(sb.tip,sb.ang,rr(.7,.9))}
+   o+=shape(st.d,g);return o+fl+um(st.tip,st.ang,1.25)},
+ hollyhock(c,s,g){const st=stem(100,470,rr(-.12,.12),rr(360,450),rr(-.3,.3),rr(7,8),rr(4,4.6),g);let o='',fl='';
+   // big round leaves on short stalks, low on the stem
+   const ls=sides(ri(2,3)),at=spread(ls.length,.08,.35);ls.forEach((x,i)=>{const t=at(i),q=st.at(t),b=tangent(st,t)+x*rr(.8,1.2),r=rr(18,24),e=[q[0]+sin(b)*14,q[1]-cos(b)*14];
+     o+=blade(q[0],q[1],b,16,2.6,0,g,0)+disc(r,g,2.5,11,e[0]+sin(b)*r*.9,e[1]-cos(b)*r*.9)});
+   o+=shape(st.d,g);
+   // a hollyhock spire: big open saucers through the middle of the stem, smaller ones above, then a tapering tip of buds
+   const nOpen=Math.round(ri(8,10)*Math.min(2,Math.max(1,STEMX))),nBud=ri(5,7);
+   for(let i=0;i<nOpen;i++){const u=i/Math.max(1,nOpen-1),t=.34+.52*u+rr(-.012,.012),q=st.at(t),a=tangent(st,t),side=i%2?1:-1,k=1.3-.5*u,
+       x=q[0]+cos(a)*side*rr(3,7)*k,y=q[1]+sin(a)*side*rr(3,7)*k;
+     const off=R()*PI*2;let p='';for(let j=0;j<5;j++)p+=pet(rnd(2,rr(17,21),rr(20,24)),c,2,off+j*PI*2/5,1);p+=disc(4,s,1.4,8);
+     // some saucers face out sideways, so the spire is not a flat stack of discs
+     fl+=head(x,y,a+side*rr(.3,1),R()<.4?rr(.45,.65):rr(.8,1),p,k)}
+   for(let i=0;i<nBud;i++){const u=i/Math.max(1,nBud-1),t=.875+.125*u,q=st.at(t),a=tangent(st,t),side=i%2?1:-1,r=rr(6,7.5)*(1-.5*u)+1.5,
+       x=q[0]+cos(a)*side*r*.9,y=q[1]+sin(a)*side*r*.9;
+     fl+=disc(r,g,1.1,8,x,y)+(u<.5?disc(r*.6,c,.6,7,x+sin(a)*r*.2,y-cos(a)*r*.45):'')}
+   return o+fl},
+ coneflower(c,s,g){const st=stem(100,470,rr(-.3,.3),rr(280,410),rr(-.6,.6),rr(4.5,5.2),rr(3.2,3.8),g);let o='',hs='';
+   const ls=sides(ri(2,4)),at=spread(ls.length,.08,.5);ls.forEach((x,i)=>{o+=stemLeaf(st,at(i),x,rr(40,60),rr(12,17),rr(.2,.4),g)});
+   // petals hang down and back from a raised, spiky cone
+   const cf=(x,y,a,k)=>{let p='';const n=ri(8,10),r=rr(9,11);
+     // fewer petals with space between them, each one curving down as it leaves the cone
+     for(let i=0;i<n;i++){const b=PI+map(i,0,n-1,-1.5,1.5)+rr(-.06,.06),sd=b<PI?1:-1,sx=sin(b)*r*.7,sy=-r*.45-cos(b)*r*.25;p+=blade(sx,sy,b-sd*rr(.35,.6),rr(26,33),rr(7,8.5),sd*rr(.55,.95),c,1.5)}
+     // the cone's top edge is a crown of sharp spikes; its base is a soft curve
+     const cone=[],ns=ri(15,19);for(let i=0;i<=ns*2;i++){const t=PI+i/(ns*2)*PI,k=i%2?rr(1.28,1.5):1;cone.push([cos(t)*r*1.1*k,-r*.55+sin(t)*r*1.05*k])}
+     for(let i=1;i<6;i++){const t=i/6*PI;cone.push([cos(t)*r*1.1,-r*.55+sin(t)*r*.5])}
+     p+=shape(path(cone.map(v=>jit(v,.35)),true,.25),s,2);
+     return head(x,y,a+rr(-.2,.2),1,p,k)};
+   if(R()<.45){const sb=shoot(st,rr(.45,.7),R()<.5?1:-1,rr(70,130),rr(.2,.6),2.6,g);o+=shape(sb.d,g);hs=cf(sb.tip[0],sb.tip[1],sb.ang,rr(.7,.85))}
+   o+=shape(st.d,g);return o+hs+cf(st.tip[0],st.tip[1],st.ang,1.1)},
+ phlox(c,s,g){const st=stem(100,470,rr(-.15,.15),rr(310,420),rr(-.4,.4),rr(5,6),rr(3.6,4.2),g);let o='';
+   for(let i=0,m=ri(3,5);i<m;i++){const t=map(i,0,m-1,.1,.68)+rr(-.02,.02);o+=stemLeaf(st,t,1,rr(28,40),rr(8,11),.15,g)+stemLeaf(st,t,-1,rr(28,40),rr(8,11),-.15,g)}
+   o+=shape(st.d,g);const n=ri(16,24),W=rr(46,58),H=rr(40,52),pts=[];
+   // a dome of flat, five-petal florets
+   for(let i=0;i<n;i++){const u=rr(-1,1),v=R();pts.push([u*W/2*(1-v*.55),-v*H-rr(0,4)])}
+   pts.sort((a,b)=>a[1]-b[1]);let p='';
+   for(const q of pts){const off=R()*PI*2;let fp='';for(let j=0;j<5;j++)fp+=pet(rnd(1,rr(6.5,8),rr(7,8.5)),c,1.2,off+j*PI*2/5,.4);fp+=disc(1.5,s,.6,6);
+     p+=`<g transform="translate(${f(q[0])} ${f(q[1])}) scale(${rr(.8,1.05).toFixed(2)} ${rr(.75,1).toFixed(2)})">${fp}</g>`}
+   return o+head(st.tip[0],st.tip[1]+6,st.ang*.5,1,p,1.15)},
+};
+Object.assign(SP,SP2,SP3);
+
+{ // paper texture tiles
+  
+
+
+// paper texture: soft mottling and a fine raised tooth, painted once into a tile.
+// Each cut piece picks one of twelve differently offset copies, so the texture starts fresh on every piece.
+{const N=256,T=rng(777),cv=document.createElement('canvas');cv.width=cv.height=N;const cx=cv.getContext('2d'),im=cx.createImageData(N,N);
+ const lat=n=>{const g=new Float32Array(n*n);for(let i=0;i<g.length;i++)g[i]=T()*2-1;return g};
+ const sm=t=>t*t*(3-2*t);
+ const noise=(g,n,x,y)=>{const fx=x/N*n,fy=y/N*n,x0=Math.floor(fx),y0=Math.floor(fy),tx=sm(fx-x0),ty=sm(fy-y0),a=(i,j)=>g[((j%n+n)%n)*n+((i%n+n)%n)];
+   return(a(x0,y0)*(1-tx)+a(x0+1,y0)*tx)*(1-ty)+(a(x0,y0+1)*(1-tx)+a(x0+1,y0+1)*tx)*ty};
+ const L=[[3,lat(3),1],[6,lat(6),.5],[32,lat(32),.0],[64,lat(64),.0]],B=[[56,lat(56),1],[112,lat(112),.6],[200,lat(200),.35]];
+ const H=new Float32Array(N*N),M=new Float32Array(N*N);
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){let m=0,h=0;for(const[n,g,w]of L)m+=w*noise(g,n,x,y);for(const[n,g,w]of B)h+=w*noise(g,n,x,y);M[y*N+x]=m;H[y*N+x]=h}
+ // fine flat speckle (no raised relief, so it reads as paper pulp rather than hammered metal)
+ const W=new Float32Array(N*N);for(let i=0;i<W.length;i++)W[i]=T()*2-1;
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;let sp=0;for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++)sp+=W[((y+j+N)%N)*N+(x+k+N)%N]*(j||k?.09:.28);
+   const v=M[i]*.05+sp*.095+H[i]*.012;
+   const o=i*4,c=v>0?255:40;im.data[o]=c;im.data[o+1]=c;im.data[o+2]=v>0?255:30;im.data[o+3]=Math.min(255,Math.abs(v)*255)}
+ cx.putImageData(im,0,0);const url=cv.toDataURL();let d='';
+ for(let k=0;k<12;k++)d+=`<pattern id="tx${k}" width="120" height="120" patternUnits="userSpaceOnUse" patternTransform="rotate(${(T()*360).toFixed(0)}) translate(${(T()*120).toFixed(0)} ${(T()*120).toFixed(0)})"><image href="${url}" width="120" height="120"/></pattern>`;
+ document.querySelector('#paper').parentNode.insertAdjacentHTML('beforeend',d)}
+
+}
+// ---------- the arrangement ----------
+// The applications arrive from /api/garden: each is a scrambled company code (f), a date (d), and r:1 if it ended in a rejection.
+let DATA=[];
+// Species and colors in three height tiers, each with a restrained palette.
+const TIERS={
+ low:[['crocus','#b8a2e8'],['tulip','#f5cf5a'],['anemone','#fbf7ee'],['calpoppy','#e8735a'],['daisy','#fbf7ee'],['snowdrop','#fbf7ee'],['lavender','#a9a2e8'],['lilyvalley','#fbf7ee']],
+ mid:[['cosmos','#f2a7bd'],['poppy','#e8735a'],['allium','#b8a2e8'],['coneflower','#e58fb0'],['peony','#f2a7bd'],['yarrow','#fbf7ee'],['zinnia','#f5cf5a'],['aster','#b8a2e8'],['phlox','#f2a7bd']],
+ tall:[['tigerlily','#d94a7a'],['hollyhock','#e8735a'],['delphinium','#a9a2e8'],['sunflower','#f5cf5a'],['hibiscus','#fbf7ee']]};
+// How many companies are low, medium and tall follows Fibonacci proportions (8 : 5 : 3).
+// Tall flowers are the accents, so there are always 1, 3 or 5 of them: never an even number.
+function tiers(n){if(n<=1)return{low:n,mid:0,tall:0};if(n===2)return{low:1,mid:1,tall:0};
+  const want=n*3/16,tall=[1,3,5].reduce((b,t)=>Math.abs(t-want)<Math.abs(b-want)?t:b,1);
+  const mid=Math.max(1,Math.round((n-tall)*5/13));return{low:n-tall-mid,mid,tall}}
+const ALT=['#fbf7ee','#f2a7bd','#b8a2e8','#f5cf5a','#e8735a'];
+// how tall each species grows, relative to a hollyhock
+const HT={hollyhock:1,sunflower:1,delphinium:.82,hibiscus:.72,tigerlily:.68,allium:.58,phlox:.55,coneflower:.52,cosmos:.5,yarrow:.48,poppy:.45,peony:.45,
+ aster:.45,zinnia:.4,daisy:.36,lavender:.32,calendula:.32,tulip:.33,anemone:.22,calpoppy:.22,forgetmenot:.18,lilyvalley:.15,snowdrop:.12,crocus:.08};
+// how big each species' flower is, relative to how the library draws it
+const HS={tigerlily:1.4,hibiscus:1.35,sunflower:1.3,peony:1.15,allium:1,poppy:.95,coneflower:.9,hollyhock:.9,yarrow:.9,delphinium:.9,phlox:.9,lavender:.9,
+ tulip:.82,anemone:.8,zinnia:.8,cosmos:.75,daisy:.72,aster:.7,calendula:.75,calpoppy:.72,forgetmenot:.8,lilyvalley:.9,snowdrop:.9,crocus:.85};
+const BYK=Object.fromEntries(ROWS.map(r=>[r.k,r]));
+const hash=s=>{let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+
+// ?n=12 previews the garden as it stood after the first 12 applications
+const shown=()=>{const n=+new URLSearchParams(location.search).get('n');return n>0?DATA.slice(0,n):DATA};
+let NIGHT=matchMedia('(prefers-color-scheme: dark)').matches,NIGHTFALL=()=>{},ANIM=null;
+function arrange(){
+  const DATA=shown();if(!DATA.length)return;
+  document.getElementById('count').textContent='APPLICATIONS: '+DATA.length;
+  const W=innerWidth,H=innerHeight,N=DATA.length;
+  const counts={};DATA.forEach(d=>counts[d.f]=(counts[d.f]||0)+1);
+  const first={};DATA.forEach(d=>{if(!first[d.f]||d.d<first[d.f])first[d.f]=d.d});
+  const order=Object.keys(counts).sort((a,b)=>first[a].localeCompare(first[b])||a.localeCompare(b));
+  // which companies become tall or medium is drawn by lot (each company's own fixed number), not in a regular pattern,
+  // so the garden never looks uniform; the first company you applied to always starts the garden low
+  const T=tiers(order.length),tier={},pool=order.slice(1);
+  const byLot=(list,salt)=>list.slice().sort((a,b)=>hash(a+salt)-hash(b+salt));
+  byLot(pool,'tall').slice(0,T.tall).forEach(f=>tier[f]='tall');
+  byLot(pool.filter(f=>!tier[f]),'mid').slice(0,T.mid).forEach(f=>tier[f]='mid');
+  order.forEach(f=>tier[f]=tier[f]||'low');
+  const used={low:0,mid:0,tall:0},look={};
+  order.forEach(f=>{const t=tier[f],list=TIERS[t],u=used[t]++,[k,c]=list[u%list.length];
+    // once a tier's species are all used, they come round again in a different color
+    look[f]=[k,u<list.length?c:ALT[(u+ALT.indexOf(c)+1)%ALT.length]]});
+  // ---- the tableau: a wall, a table, a low ceramic dish, and sun coming in from the upper left ----
+  // a portrait screen (phone) gets its own composition, not a squeezed copy of the wide one
+  const tall=W/H<.9,FMT=tall?'portrait':'wide';
+  const L=rng(hash('layout'+N+FMT)),lr=(a,b)=>a+(b-a)*L(),gs=()=>(L()+L()+L()-1.5)/1.5;
+  const side=L()<.5?1:-1;                                   // the open side the arrangement reaches toward
+  const tableY=H*(tall?.84:.8),VW=tall?W*.62:Math.min(W*.28,H*.5),VH=VW*.17,vx=W*(tall?.5:.5-side*.07),rimY=tableY-VH;
+  const kx=vx-side*VW*lr(.04,.14);                          // the pin holder sits off-center in the dish
+  const A=rimY-H*.07;                                       // the height the arrangement may rise to
+  // shuffle the order so a company's stems are scattered, not grouped
+  const idx=[...Array(N).keys()];for(let i=N-1;i>0;i--){const j=Math.floor(L()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
+  const seen={},stems=[];
+  DATA.forEach(d=>{const n=seen[d.f]=(seen[d.f]||0)+1;stems.push({...d,n})});
+  idx.forEach(i=>{const s=stems[i],k=look[s.f][0],t=tier[s.f];
+    // each species keeps its own natural height: crocuses stay low, hollyhocks and sunflowers stand tallest
+    s.ht=(HT[k]||.5)*lr(.88,1.1);
+    // all stems rise from one gathered point, as from a pin holder; then fan out
+    s.x=kx+gs()*VW*.07;
+    let lean;
+    if(t==='tall')lean=L()<.3?side*lr(.25,.45):lr(-.14,.14)-side*.04;     // the tall accents stand nearly upright, one may sweep out
+    else if(t==='mid')lean=(L()<.62?side:-side)*lr(.15,.8);
+    else lean=(L()<.55?side:-side)*lr(.7,1.35);                           // low stems arch out over the rim
+    if(tall)lean*=.6;
+    s.lean=lean});
+  // the tall stems are the sculpture's main lines, as in ikebana's shin, soe and hikae:
+  // each gets its own direction and a stepped height, so no two tall spires ever stand side by side
+  const talls=stems.filter(s=>tier[s.f]==='tall').sort((a,b)=>hash(a.f+'#'+a.n)-hash(b.f+'#'+b.n));
+  const SLOT=[[.1,1],[-.5,.8],[.62,.66],[-.24,.9],[.36,.74],[-.72,.6],[.82,.56]];
+  talls.forEach((s,i)=>{const[l,h]=SLOT[i%SLOT.length];s.lean=side*l*(tall?.55:1)+lr(-.04,.04);s.ht*=h;s.x=kx+Math.sign(l)*side*VW*lr(.01,.05)});
+  // at night a rejected stem sags: it leans further over and stands a little lower
+  // how far each stem will lean over once night falls (computed in both modes, so the day layout never shifts)
+  stems.forEach(s=>{const w=s.r?1:.5;s.lvl=w;s.leanN=Math.max(-1.3,Math.min(1.3,s.lean*(1+.25*w)+(s.lean>=0?1:-1)*lr(.15,.35)*w))});
+  // keep each species' height relative to the others, but let the tallest stem present reach near the top
+  const tallest=Math.max(...stems.map(s=>s.ht)),lift=Math.max(1,.98/tallest);stems.forEach(s=>s.ht*=lift);
+  stems.sort((a,b)=>b.ht-a.ht);   // tall stems behind, short ones in front
+  // every flower is drawn at one common scale, so heads keep their true relative size;
+  // fewer stems: bigger flowers; more stems: smaller flowers with more air between them
+  const s0=Math.min(A*1.15,W*1.5)/1050*Math.max(.55,Math.min(1.9,Math.pow(14/N,.38)));
+  const meas=document.createElementNS('http://www.w3.org/2000/svg','svg');meas.style.cssText='position:absolute;visibility:hidden;width:0;height:0';document.body.appendChild(meas);
+  const draw=(s,x,wilt=0)=>{const[k,c]=look[s.f],row=BYK[k];R=rng(hash(s.f+'#'+s.n));STEMX=x;HK=HS[k]||1;LVL=s.lvl;WILT=wilt;DS=row.s;DG=row.g;RD=rng(hash('wilt'+s.f+s.n));
+    let o=SP[k](c,row.s,row.g);o=o.split(`stroke="${row.g}"`).join(`stroke="${row.g}" data-ns="${mix(row.g,'#5c4630',s.lvl>=1?.88:.5)}"`);o=muteAll(o);   // fine stalks brown too
+    LVL=0;WILT=0;HK=1;return o};
+  let g='';const baseY=rimY+VH*.3;
+  for(const s of stems){meas.innerHTML=`<g>${draw(s,1)}</g>`;const bb=meas.firstChild.getBBox(),h0=Math.max(40,470-bb.y);
+    const want=(s.ht*A+VH*.3)/s0;let x=Math.max(.5,Math.min(5,want/h0));
+    meas.innerHTML=`<g>${draw(s,x)}</g>`;const h1=Math.max(40,470-meas.firstChild.getBBox().y);x*=Math.max(.6,Math.min(1.6,want/h1));s.sx=x;
+    g+=`<g class="pp" data-r="${(s.lean*57.3).toFixed(1)}" transform="translate(${s.x.toFixed(1)} ${baseY.toFixed(1)}) rotate(${(s.lean*57.3).toFixed(1)}) scale(${s0.toFixed(4)}) translate(-100 -470)">${draw(s,x)}</g>`}
+  meas.remove();STEMX=1;
+  // the dish: a wide, low, charcoal suiban seen from just above
+  const scene=(vx,dx)=>{
+  const P=(pts,t=.5)=>path(pts.map(([u,v])=>[vx+u*VW,rimY+v*VH]),true,t),ery=.28;
+  const arc=(n,from,to)=>{const o=[];for(let i=0;i<=n;i++){const a=from+(to-from)*i/n;o.push([Math.cos(a)*.5,Math.sin(a)*ery])}return o};
+  const inside=(NEXTN='#0f0e14',shape(P(arc(24,0,PI*2).slice(0,-1)),'#1f1d25'));NEXTN='';
+  const body=shape(P([...arc(16,PI,0).map(([u,v])=>[u,-v]).reverse().reverse(),[.5,.05],[.485,.55],[.45,.86],[.38,1],[-.38,1],[-.45,.86],[-.485,.55],[-.5,.05]].length?[...arc(20,PI,0).reverse().map(([u,v])=>[u,v]).reverse(),[.5,.08],[.49,.55],[.45,.86],[.38,1],[-.38,1],[-.45,.86],[-.49,.55],[-.5,.08]]:[]),(NEXTN='#24212b','#36323d'));NEXTN='';
+  const lip=shape(P([...arc(30,0,PI),...arc(30,PI,0).map(([u,v])=>[u,v+.13*Math.sin(Math.acos(Math.min(1,Math.abs(u)*2)))])],0),(NEXTN='#3d3946','#514c59'));NEXTN='';
+  const foot=shape(P([[-.36,.97],[.36,.97],[.34,1.14],[-.34,1.14]]),(NEXTN='#1a1820','#2a2730'));NEXTN='';
+  // the table and the light
+  const tbl=shape(path([[-20,tableY],[W+20,tableY],[W+20,H+20],[-20,H+20]],true,0),(NEXTN='#3a2f27','#d7c09f'))+shape(path([[-20,H-(H-tableY)*.28],[W+20,H-(H-tableY)*.28],[W+20,H+20],[-20,H+20]],true,0),(NEXTN='#2c231d','#c3a985'));NEXTN='';
+  const sx=tall?W*.1:W*.08,sw=tall?W*.5:W*.26;
+  const sun=`<path d="M${sx} -10L${sx+sw} -10L${sx+sw+tableY*.55} ${tableY}L${sx+tableY*.55} ${tableY}Z" fill="#fff6dc" opacity=".55"/><path d="M${sx+sw*1.18} -10L${sx+sw*1.38} -10L${sx+sw*1.38+tableY*.55} ${tableY}L${sx+sw*1.18+tableY*.55} ${tableY}Z" fill="#fff6dc" opacity=".4"/>`+
+    `<path d="M${sx+tableY*.55} ${tableY}L${sx+sw+tableY*.55} ${tableY}L${sx+sw+H*.75} ${H}L${sx+H*.75-sw*.1} ${H}Z" fill="#fff8e6" opacity=".35"/>`;
+  // at night: no sun, only a faint cold shaft of moonlight from the upper right
+  const moon=`<path d="M${W-sx-sw*.7} -10L${W-sx} -10L${W-sx-tableY*.5} ${tableY}L${W-sx-sw*.7-tableY*.5} ${tableY}Z" fill="#9fb2dc" opacity=".07"/>`;
+  const cast=`<path d="M${vx-VW*.36} ${rimY+VH*1.12}L${vx+VW*.4} ${rimY+VH*1.12}L${vx+VW*.75} ${Math.min(H,rimY+VH*1.12+(H-tableY)*.5)}L${vx+VW*.05} ${Math.min(H,rimY+VH*1.12+(H-tableY)*.5)}Z" fill="#3a2418" opacity=".14"/>`;
+  const VB=`viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice"`;
+  document.getElementById('sheet').innerHTML=
+    `<svg class="lay" id="sun" ${VB}>${sun}</svg><svg class="lay" id="moon" style="opacity:0" ${VB}>${moon}</svg>`+
+    `<svg class="lay back" ${VB}><g filter="url(#paper)">${tbl}</g><g id="cast">${cast}</g></svg>`+
+    `<svg class="lay main" ${VB}><g filter="url(#paper)">${inside}<g id="stems" transform="translate(${dx.toFixed(1)} 0)">${g}</g></g></svg><div id="heads"></div>`+
+    `<svg class="lay dishfront" ${VB}><g filter="url(#paper)">${foot}${body}${lip}</g></svg>`+
+    `<svg class="lay fallen" ${VB}><g id="fall" filter="url(#paper)"></g></svg>`+
+    `<svg class="front" id="glowr" ${VB}><defs><radialGradient id="glow" cx="${(sx/W).toFixed(2)}" cy="0" r="1.1"><stop offset="0" stop-color="#fff1c9" stop-opacity=".55"/><stop offset=".6" stop-color="#fff1c9" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#glow)"/></svg>`;};
+  // draw once to measure the arrangement, then set the dish centered under the whole arrangement and the pair centered on screen:
+  // the flowers stay lopsided, but their overall mass sits over the middle of the dish
+  scene(vx,0);
+  const bb=document.getElementById('stems').getBoundingClientRect(),cA=(bb.left+bb.right)/2,vx2=W/2;
+  let dx=vx2-cA;const lim=VW*.3;dx=Math.max(vx2-lim-kx,Math.min(vx2+lim-kx,dx));   // keep the pin holder inside the dish
+  scene(vx2,dx);
+  // a stem whose leaves or heads would leave the screen leans back in a little
+  const sv=document.querySelector('#sheet svg.main'),pad=W*.02;
+  for(const p of sv.querySelectorAll('.pp'))for(let tries=0;tries<3;tries++){const b=p.getBoundingClientRect();if(b.left>=pad&&b.right<=W-pad&&b.top>=H*.02)break;
+    const r=+p.dataset.r*.6;p.dataset.r=r;p.setAttribute('transform',p.getAttribute('transform').replace(/rotate\([^)]+\)/,`rotate(${r.toFixed(1)})`))}
+  placeShadows();
+  // ---------- nightfall ----------
+  // The night picture is the day picture after time has passed: the light goes, colors brown, stems lean over,
+  // heads hang, and petals let go one by one and drift down onto the table and into the dish.
+  let PREP=null;
+  const decomp=m=>{const sx=Math.hypot(m.a,m.b);return{tx:m.e,ty:m.f,rot:Math.atan2(m.b,m.a),sx,sy:(m.a*m.d-m.b*m.c)/sx}};
+  const prep=()=>{if(PREP)return PREP;
+    const svg=document.querySelector('#sheet svg.main'),Si=svg.getScreenCTM().inverse(),stemsG=svg.querySelector('#stems');
+    const plants=[...stemsG.children];
+    const turns=plants.map((pp,i)=>{const s=stems[i],r0=+pp.dataset.r;return{pp,r0,r1:r0+(s.leanN-s.lean)*57.3,base:pp.getAttribute('transform')}});
+    // the same arrangement drawn as it will be at night, laid exactly over the real one but invisible, to learn where everything is heading
+    const ghost=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    ghost.setAttribute('viewBox',svg.getAttribute('viewBox'));ghost.setAttribute('preserveAspectRatio',svg.getAttribute('preserveAspectRatio'));
+    ghost.style.cssText='position:fixed;inset:0;width:100%;height:100%;visibility:hidden;pointer-events:none';document.body.appendChild(ghost);
+    ghost.innerHTML=`<g transform="${stemsG.getAttribute('transform')}">`+stems.map((s,i)=>`<g transform="${turns[i].base.replace(/rotate\([^)]+\)/,`rotate(${turns[i].r1.toFixed(2)})`)}">${draw(s,s.sx,s.lvl)}</g>`).join('')+'</g>';
+    const NUM=/-?\d*\.?\d+(?:e-?\d+)?/g,moves=new Map(),heads=[];
+    const outer=root=>[...root.querySelectorAll('.hd')].filter(h=>!h.parentElement.closest('.hd'));
+    plants.forEach((pp,i)=>{const gp=ghost.firstChild.children[i],a=pp.querySelectorAll('*'),b=gp.querySelectorAll('*');
+      if(a.length!==b.length)return;                       // a stem whose night drawing differs in shape: it only leans and browns
+      // stems and leaves bend: their outlines are blended from day to night
+      for(let j=0;j<a.length;j++){if(a[j].closest('.hd'))continue;
+        for(const at of['d','transform']){
+        if(at==='transform'&&a[j].classList.contains('sh'))continue;
+        const va=a[j].getAttribute(at),vb=b[j].getAttribute(at);if(!va||!vb||va===vb)continue;
+        const key=va+'|'+vb;let m=moves.get(key);
+        if(!m){const A=(va.match(NUM)||[]).map(Number),B=(vb.match(NUM)||[]).map(Number);if(A.length!==B.length)continue;m={at,parts:va.split(NUM),A,B,els:[]};moves.set(key,m)}
+        m.els.push(a[j]);
+        if(at==='d'){let sib=a[j].previousElementSibling;while(sib&&sib.classList.contains('sh')){if(sib.getAttribute('d')===va)m.els.push(sib);sib=sib.previousElementSibling}
+          const nx=a[j].nextElementSibling;if(nx&&nx.getAttribute('d')===va&&!nx.dataset.n)m.els.push(nx)}}}
+      // flower heads hang: each one's start and end position on screen
+      const ha=outer(pp),hb=outer(gp);if(ha.length!==hb.length)return;
+      ha.forEach((h,j)=>heads.push({h,A:decomp(Si.multiply(h.getScreenCTM())),B:decomp(Si.multiply(hb[j].getScreenCTM())),night:hb[j].getAttribute('transform')}))});
+    ghost.remove();
+    const sheet=document.getElementById('sheet'),tints=[],backs=[];
+    for(const el of sheet.querySelectorAll('[data-n]')){if(el.closest('svg.back'))backs.push(el);else tints.push([el,'fill',el.getAttribute('fill'),el.dataset.n])}
+    for(const el of sheet.querySelectorAll('[data-ns]'))tints.push([el,'stroke',el.getAttribute('stroke'),el.dataset.ns]);
+    const F=rng(hash('fall'+N+FMT)),fr=(a,b)=>a+(b-a)*F();
+    const pts=[...svg.querySelectorAll('#stems .pt')].map(el=>{const t=+el.dataset.t;
+      return{el,start:.3+t*.55,dur:fr(.12,.15),keep:F()<.32,inDish:F()<.3,drift:fr(-70,70),spin:fr(-260,260),sway:fr(10,26),ph:fr(0,6.3),flips:fr(1.5,3.5),done:false,go:false}});
+    return PREP={M:[...moves.values()],turns,heads,tints,backs,pts,F,fr,Si}};
+  (window.requestIdleCallback?(f=>requestIdleCallback(f,{timeout:1500})):(f=>setTimeout(f,300)))(()=>{try{prep()}catch(e){}});
+  NIGHTFALL=(ms)=>{
+    const sheet=document.getElementById('sheet'),svg=sheet.querySelector('svg.main'),fall=document.getElementById('fall'),headsBox=document.getElementById('heads');
+    const{M,turns,heads,tints,backs,pts,F,fr,Si}=prep();
+    const setGeom=w=>{for(const m of M){let o=m.parts[0];for(let k=0;k<m.A.length;k++)o+=(+(m.A[k]+(m.B[k]-m.A[k])*w).toFixed(1))+m.parts[k+1];for(const el of m.els)el.setAttribute(m.at,o)}
+      for(const t of turns)t.pp.setAttribute('transform',t.base.replace(/rotate\([^)]+\)/,`rotate(${(t.r0+(t.r1-t.r0)*w).toFixed(2)})`))};
+    // heads ride on their own layers while they droop, so moving them never forces the whole arrangement to be redrawn
+    let lifted=false;const bySvg=new Map();
+    const mat=(A,B,w)=>{let dr=B.rot-A.rot;dr=Math.atan2(Math.sin(dr),Math.cos(dr));const r=A.rot+dr*w,sx=A.sx+(B.sx-A.sx)*w,sy=A.sy+(B.sy-A.sy)*w,c=Math.cos(r),n=Math.sin(r);
+      return{a:c*sx,b:n*sx,c:-n*sy,d:c*sy,e:A.tx+(B.tx-A.tx)*w,f:A.ty+(B.ty-A.ty)*w}};
+    const lift=()=>{lifted=true;for(const r of heads){const el=document.createElementNS('http://www.w3.org/2000/svg','svg');el.setAttribute('class','hl');
+      const g=document.createElementNS('http://www.w3.org/2000/svg','g');while(r.h.firstChild)g.appendChild(r.h.firstChild);el.appendChild(g);headsBox.appendChild(el);r.svg=el;r.g=g;bySvg.set(el,r);r.cur=mat(r.A,r.B,0)}
+      setHeads(0)};
+    const setHeads=w=>{if(!lifted)return;for(const r of heads){const m=r.cur=mat(r.A,r.B,w);r.svg.style.transform=`matrix(${m.a.toFixed(4)},${m.b.toFixed(4)},${m.c.toFixed(4)},${m.d.toFixed(4)},${m.e.toFixed(2)},${m.f.toFixed(2)})`}};
+    const land=()=>{for(const r of heads){if(lifted){while(r.g.firstChild)r.h.appendChild(r.g.firstChild);r.svg.remove()}r.h.setAttribute('transform',r.night)}lifted=false};
+    const sec=ms/1000,slow=ms>0,EASE='cubic-bezier(.2,.6,.35,1)',DROP='cubic-bezier(.12,.78,.3,1)';   // DROP: the light falls quickly at first, then settles slowly
+    // the room and the light: left to the browser to fade
+    for(const el of backs){el.style.transition=slow?`fill ${sec*.6}s ${DROP}`:'none';el.style.fill=el.dataset.n}
+    const tintTo=k=>{for(const[el,pr,a,b]of tints)el.style[pr]=k>=1?b:mix(a,b,k)};
+    for(const id of['sun','cast','glowr']){const el=document.getElementById(id);el.style.transition=slow?`opacity ${sec*.5}s ${DROP}`:'none';el.style.opacity=0}
+    const mo=document.getElementById('moon');mo.style.transition=slow?`opacity ${sec*.5}s ${DROP} ${sec*.02}s`:'none';mo.style.opacity=1;
+    // petals: each lets go at its own moment, flutters down, and comes to rest
+    // where a petal is right now, on screen (read all first, then move them, so the page is measured once per frame)
+    const read=p=>{const el=p.el,bb=el.getBoundingClientRect();if(!bb.width){p.skip=true;return}
+      const hs=el.closest('svg.hl');let Mx;
+      if(hs){const r=bySvg.get(hs),c=r.cur,L=el.getCTM();Mx={a:c.a*L.a+c.c*L.b,b:c.b*L.a+c.d*L.b,c:c.a*L.c+c.c*L.d,d:c.b*L.c+c.d*L.d,e:c.a*L.e+c.c*L.f+c.e,f:c.b*L.e+c.d*L.f+c.f}}
+      else Mx=Si.multiply(el.getScreenCTM());
+      p.cx=bb.left+bb.width/2;p.cy=bb.top+bb.height/2;p.mat=`matrix(${[Mx.a,Mx.b,Mx.c,Mx.d,Mx.e,Mx.f].map(v=>v.toFixed(3)).join(' ')})`;
+      const dish=p.inDish&&Math.abs(p.cx-vx2)<VW*.4;p.ty=dish?rimY+fr(-.1,.15)*VH:tableY+fr(.05,.75)*(H-tableY)*.75};
+    const letGo=p=>{p.go=true;if(p.skip){p.el.remove();p.done=true;return}p.el.querySelectorAll('.sh').forEach(x=>x.remove());fall.appendChild(p.el)};
+    const place=(p,u)=>{const e=u*u*(3-2*u),x=p.cx+p.drift*e+Math.sin(p.ph+u*7)*p.sway*(1-u),y=p.cy+(p.ty-p.cy)*(u*u*.6+u*.4);
+      const sy=u<1?.55+.45*Math.cos(p.ph+u*p.flips*6.28):.42;
+      p.el.setAttribute('transform',`translate(${(x).toFixed(1)} ${y.toFixed(1)}) rotate(${(p.spin*u).toFixed(1)}) scale(1 ${sy.toFixed(3)}) translate(${(-p.cx).toFixed(1)} ${(-p.cy).toFixed(1)}) ${p.mat}`);
+      if(!p.keep)p.el.style.opacity=Math.max(0,1-Math.max(0,u-.55)/.45).toFixed(2)};
+    const finish=()=>{const left=pts.filter(p=>!p.go);land();setGeom(1);tintTo(1);sheet.classList.remove('anim');
+      left.forEach(read);left.forEach(letGo);
+      for(const p of pts){if(p.done)continue;if(p.keep)place(p,1);else p.el.remove()}setTimeout(placeShadows,60)};
+    if(!slow){finish();return}
+    // three overlapping movements: the light fades from the first moment; the browning and wilting begin while it is still fading;
+    // and the petals start to fall while both are still under way
+    const t0=performance.now();let last=0,PW=-1,PK=-1;
+    const tick=now=>{if(!NIGHT||ANIM!==tick)return;const T=(now-t0)/ms;
+      if(T>.045&&!lifted){sheet.classList.add('anim');lift()}
+      if(now-last>30||T>=1.05){last=now;
+        const starting=pts.filter(p=>!p.go&&T>=p.start);starting.forEach(read);starting.forEach(letGo);
+        const w=Math.min(1,Math.max(0,(T-.08)/.6)),we=w*w*(3-2*w);if(w!==PW){PW=w;setGeom(we);setHeads(we)}
+        const k=Math.round(Math.min(1,Math.max(0,(T-.065)/.6))*20)/20;if(k!==PK){PK=k;tintTo(k)}
+        for(const p of pts){if(!p.go||p.done)continue;const u=Math.min(1,(T-p.start)/p.dur);place(p,u);if(u>=1){p.done=true;if(!p.keep)p.el.remove()}}}
+      if(T<1.05)requestAnimationFrame(tick);else finish()};
+    ANIM=tick;requestAnimationFrame(tick)};
+  if(NIGHT)NIGHTFALL(0);
+}
+fetch('/api/garden').then(r=>r.json()).then(j=>{DATA=j.applications||[];
+  
+  arrange()}).catch(e=>{console.error(e);document.getElementById('sheet').innerHTML='<p style="padding:24px">The arrangement could not be loaded. Try again in a moment.</p>'});
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(arrange,250)});
+// set this to your public GitHub repository to show the "grow your own" link in About
+const REPO_URL='https://github.com/andreaiswise/job-search-ikebana';
+const SUN='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',MOON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>';
+const modeBtn=document.getElementById('mode'),about=document.getElementById('about');
+const paint=()=>{const r=document.documentElement.style;
+  r.setProperty('--ground',NIGHT?'#17161f':'#f3eee4');r.setProperty('--ink',NIGHT?'#ece6da':'#1f1a17');
+  modeBtn.innerHTML=NIGHT?SUN:MOON;modeBtn.setAttribute('aria-label',NIGHT?'Switch to light mode':'Switch to dark mode');modeBtn.title=NIGHT?'Light mode':'Dark mode'};
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+modeBtn.addEventListener('click',()=>{NIGHT=!NIGHT;
+  if(NIGHT){document.body.style.transition=still.matches?'none':'background 9.6s cubic-bezier(.12,.78,.3,1),color 9.6s cubic-bezier(.12,.78,.3,1)';paint();NIGHTFALL(still.matches?0:16000)}
+  else{ANIM=null;document.body.style.transition='none';paint();arrange()}});
+document.getElementById('about-btn').addEventListener('click',()=>about.showModal());
+about.addEventListener('click',e=>{if(e.target===about)about.close()});   // a click outside the card closes it
+if(REPO_URL){document.getElementById('about-link').href=REPO_URL;document.getElementById('about-src').hidden=false;document.getElementById('about-nogh').hidden=true}
+paint();
+}
+</script>
+</body>
+</html>
