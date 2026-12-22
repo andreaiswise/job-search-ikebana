@@ -1,2 +1,8 @@
-node_modules/
-.vercel/
+node_modules
+.env
+.env.*
+.vercel
+*.csv
+!template/*.csv
+*.xlsx
+service-account*.json
