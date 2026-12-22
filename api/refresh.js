@@ -1,6 +1,6 @@
 // Runs once a day (see vercel.json). Asks the small script inside your sheet for the stripped-down
 // list (scrambled codes, dates, rejected flags) and saves it. Visitors are served the saved file.
-import { put, list } from '@vercel/blob';
+import { put, head } from '@vercel/blob';
 
 export async function GET(request) {
   // if you set CRON_SECRET, only Vercel's scheduler can trigger a refresh
@@ -35,8 +35,9 @@ export async function GET(request) {
 }
 
 export async function current() {
-  const { blobs } = await list({ prefix: 'garden.json', limit: 1 });
-  if (!blobs.length) return null;
-  const res = await fetch(blobs[0].url, { cache: 'no-store' });
-  return res.ok ? res.json() : null;
+  try {
+    const blob = await head('garden.json');
+    const res = await fetch(blob.url, { cache: 'no-store' });
+    return res.ok ? res.json() : null;
+  } catch { return null; }   // nothing saved yet
 }

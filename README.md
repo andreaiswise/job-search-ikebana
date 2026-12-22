@@ -87,7 +87,7 @@ Add `?n=10` to the address to see the garden as it stood after your first 10 app
 - `apps-script/Code.gs`: the script that goes inside your sheet and strips it down to scrambled codes, dates and rejected flags.
 - `api/refresh.js`: the daily job that asks your sheet's script for the latest list and saves it.
 - `api/garden.js`: gives the page the latest saved snapshot, or the sample garden.
-- `lib/sample-data.json`: the made-up sample garden.
+- `lib/sample-data.js`: the made-up sample garden.
 - `template/`: a starter tracker sheet.
 
 ## Credits

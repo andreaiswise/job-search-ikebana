@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="preload" href="/api/garden" as="fetch" crossorigin="anonymous">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Andrea’s job search ikebana</title>
 <meta name="description" content="A paper-cut ikebana arrangement that grows one stem for every job application.">
@@ -35,9 +36,6 @@ dialog form{margin-top:16px;text-align:right}
 .sw.mode{background:transparent;color:var(--ink);font-size:16px;line-height:1}
 .sw:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-@font-face{font-family:"Apfel Grotezk";src:url(fonts/apfel-grotezk-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
-.ttl{position:fixed;left:0;right:0;text-align:center;color:inherit;pointer-events:none;z-index:1;margin:0;white-space:nowrap}
-#count{bottom:5.5vh;font:700 min(4.6vw,3.4vh)/1 "Apfel Grotezk",system-ui,sans-serif;letter-spacing:.04em}
 .ctl{z-index:2}
 </style>
 </head>
@@ -61,7 +59,6 @@ dialog form{margin-top:16px;text-align:right}
 </filter>
 </defs></svg>
 <main id="sheet" role="img" aria-label="A paper-cut ikebana arrangement on a table, one stem for each job application"></main>
-<p class="ttl" id="count"></p>
 <div class="ctl">
  <button class="pill icon" id="about-btn" aria-haspopup="dialog" aria-label="About this arrangement" title="About"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg></button>
  <button class="pill icon" id="mode" aria-label="Switch to dark mode" title="Dark mode"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></button>
@@ -570,7 +567,7 @@ const shown=()=>{const n=+new URLSearchParams(location.search).get('n');return n
 let NIGHT=matchMedia('(prefers-color-scheme: dark)').matches,NIGHTFALL=()=>{},ANIM=null;
 function arrange(){
   const DATA=shown();if(!DATA.length)return;
-  document.getElementById('count').textContent='APPLICATIONS: '+DATA.length;
+  
   const W=innerWidth,H=innerHeight,N=DATA.length;
   const counts={};DATA.forEach(d=>counts[d.f]=(counts[d.f]||0)+1);
   const first={};DATA.forEach(d=>{if(!first[d.f]||d.d<first[d.f])first[d.f]=d.d});
@@ -759,9 +756,13 @@ function arrange(){
     ANIM=tick;requestAnimationFrame(tick)};
   if(NIGHT)NIGHTFALL(0);
 }
-fetch('/api/garden').then(r=>r.json()).then(j=>{DATA=j.applications||[];
-  
-  arrange()}).catch(e=>{console.error(e);document.getElementById('sheet').innerHTML='<p style="padding:24px">The arrangement could not be loaded. Try again in a moment.</p>'});
+// returning visitors see the last arrangement straight away; the fresh one replaces it only if something changed
+let CACHED=null;try{CACHED=JSON.parse(localStorage.getItem('garden'))}catch(e){}
+const grow=j=>{DATA=j.applications||[];arrange()};
+if(CACHED&&CACHED.applications)Promise.resolve().then(()=>grow(CACHED));
+fetch('/api/garden').then(r=>r.json()).then(j=>{try{localStorage.setItem('garden',JSON.stringify(j))}catch(e){}
+  if(!CACHED||JSON.stringify(CACHED.applications)!==JSON.stringify(j.applications))grow(j)})
+  .catch(e=>{console.error(e);if(!CACHED)document.getElementById('sheet').innerHTML='<p style="padding:24px">The arrangement could not be loaded. Try again in a moment.</p>'});
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(arrange,250)});
 // set this to your public GitHub repository to show the "grow your own" link in About
 const REPO_URL='https://github.com/andreaiswise/job-search-ikebana';
