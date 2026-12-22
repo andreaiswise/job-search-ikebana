@@ -25,6 +25,8 @@ html,body{margin:0;height:100%;background:var(--ground);color:var(--ink);font:15
 #sheet{position:fixed;left:0;top:0;transform-origin:0 0}
 #sheet img.snap{position:absolute;inset:0;width:100%;height:100%;display:block}
 body.snapping .ctl{display:none}
+body.notex .tx{display:none}
+body.nofilter [filter]{filter:none}
 #sheet svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 #sheet svg.lay{will-change:transform}
 #heads{position:absolute;inset:0;pointer-events:none}
@@ -593,7 +595,9 @@ const hash=s=>{let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.im
 // ?n=12 previews the garden as it stood after the first 12 applications
 const shown=()=>{const n=+new URLSearchParams(location.search).get('n');return n>0?DATA.slice(0,n):DATA};
 let NIGHT=matchMedia('(prefers-color-scheme: dark)').matches,NIGHTFALL=()=>{},ANIM=null;
-function arrange(){
+window.__T=[];const MARK=k=>__T.push([k,Math.round(performance.now())]);
+{const q=new URLSearchParams(location.search);for(const k of['notex','nofilter'])if(q.has(k))document.body.classList.add(k)}
+function arrange(){MARK('start');
   const DATA=shown();if(!DATA.length)return;
   
   fit();const[W,H]=REFS[REF],N=DATA.length;
@@ -657,7 +661,7 @@ function arrange(){
     const want=(s.ht*A+VH*.3)/s0;let x=Math.max(.5,Math.min(5,want/h0));
     meas.innerHTML=`<g>${draw(s,x)}</g>`;const h1=Math.max(40,470-meas.firstChild.getBBox().y);x*=Math.max(.6,Math.min(1.6,want/h1));s.sx=x;
     g+=`<g class="pp" data-r="${(s.lean*57.3).toFixed(1)}" transform="translate(${s.x.toFixed(1)} ${baseY.toFixed(1)}) rotate(${(s.lean*57.3).toFixed(1)}) scale(${s0.toFixed(4)}) translate(-100 -470)">${draw(s,x)}</g>`}
-  meas.remove();STEMX=1;
+  meas.remove();STEMX=1;MARK('measured');
   // the dish: a wide, low, charcoal suiban seen from just above
   const scene=(vx,dx)=>{
   const P=(pts,t=.5)=>path(pts.map(([u,v])=>[vx+u*VW,rimY+v*VH]),true,t),ery=.28;
@@ -687,18 +691,18 @@ function arrange(){
   scene(vx,0);
   const bb=box(document.getElementById('stems')),cA=(bb.left+bb.right)/2,vx2=W/2;
   let dx=vx2-cA;const lim=VW*.3;dx=Math.max(vx2-lim-kx,Math.min(vx2+lim-kx,dx));   // keep the pin holder inside the dish
-  scene(vx2,dx);
+  scene(vx2,dx);MARK('scene');
   // a stem whose leaves or heads would leave the screen leans back in a little
   const sv=document.querySelector('#sheet svg.main'),pad=W*.02;
   for(const p of sv.querySelectorAll('.pp'))for(let tries=0;tries<3;tries++){const b=box(p);if(b.left>=pad&&b.right<=W-pad&&b.top>=H*.02)break;
     const r=+p.dataset.r*.6;p.dataset.r=r;p.setAttribute('transform',p.getAttribute('transform').replace(/rotate\([^)]+\)/,`rotate(${r.toFixed(1)})`))}
-  placeShadows();window.DRAWN=true;
+  MARK('leanback');placeShadows();MARK('shadows');window.DRAWN=true;requestAnimationFrame(()=>setTimeout(()=>MARK('painted'),0));
   // ---------- nightfall ----------
   // The night picture is the day picture after time has passed: the light goes, colors brown, stems lean over,
   // heads hang, and petals let go one by one and drift down onto the table and into the dish.
   let PREP=null;
   const decomp=m=>{const sx=Math.hypot(m.a,m.b);return{tx:m.e,ty:m.f,rot:Math.atan2(m.b,m.a),sx,sy:(m.a*m.d-m.b*m.c)/sx}};
-  const prep=()=>{if(PREP)return PREP;
+  const prep=()=>{if(PREP)return PREP;MARK('prep0');
     const svg=document.querySelector('#sheet svg.main'),Si=svg.getScreenCTM().inverse(),stemsG=svg.querySelector('#stems');
     const plants=[...stemsG.children];
     const turns=plants.map((pp,i)=>{const s=stems[i],r0=+pp.dataset.r;return{pp,r0,r1:r0+(s.leanN-s.lean)*57.3,base:pp.getAttribute('transform')}});
@@ -737,7 +741,7 @@ function arrange(){
     const F=rng(hash('fall'+N+FMT)),fr=(a,b)=>a+(b-a)*F();
     const pts=[...svg.querySelectorAll('#stems .pt')].map(el=>{const t=+el.dataset.t;
       return{el,start:.3+t*.55,dur:fr(.12,.15),keep:F()<.32,inDish:F()<.3,drift:fr(-70,70),spin:fr(-260,260),sway:fr(10,26),ph:fr(0,6.3),flips:fr(1.5,3.5),done:false,go:false}});
-    return PREP={M:[...moves.values()],turns,heads,tints,backs,pts,F,fr,Si}};
+    MARK('prep1');return PREP={M:[...moves.values()],turns,heads,tints,backs,pts,F,fr,Si}};
   (window.requestIdleCallback?(f=>requestIdleCallback(f,{timeout:1500})):(f=>setTimeout(f,300)))(()=>{try{prep()}catch(e){}});
   NIGHTFALL=(ms)=>{
     const sheet=document.getElementById('sheet'),svg=sheet.querySelector('svg.main'),fall=document.getElementById('fall'),headsBox=document.getElementById('heads');
