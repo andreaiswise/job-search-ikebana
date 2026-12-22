@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <link rel="preload" href="/garden.json" as="fetch" crossorigin="anonymous">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+// The arrangement is composed at one of three fixed sizes (phone, tablet, computer) and scaled to fill the screen.
+// Once a day a finished picture of each is saved (see .github/workflows/snapshot.yml), so visitors see it at once.
+window.REFS={phone:[390,760],tablet:[820,1000],wide:[1440,900]};
+window.pickRef=function(){var vw=innerWidth,vh=innerHeight,best=null,bc=9;
+  for(var k in REFS){var w=REFS[k][0],h=REFS[k][1],s=Math.max(vw/w,vh/h),c=1-(vw*vh)/(w*h*s*s);if(c<bc){bc=c;best=k}}return best};
+(function(){var q=new URLSearchParams(location.search);
+  window.SNAP=!q.has('snap')&&!q.has('n')&&!matchMedia('(prefers-color-scheme: dark)').matches?'/snap/'+pickRef()+'.jpg':'';
+  if(SNAP)document.write('<link rel="preload" as="image" href="'+SNAP+'" fetchpriority="high">')})();
+</script>
 <title>Andrea’s job search ikebana</title>
 <meta name="description" content="A paper-cut ikebana arrangement that grows one stem for every job application.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,7 +22,9 @@
 :root{color-scheme:light;--ground:#f3eee4;--ink:#1f1a17}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--ground);color:var(--ink);font:15px/1.4 "Familjen Grotesk",system-ui,sans-serif;overflow:hidden;transition:background .4s}
-#sheet{position:fixed;inset:0}
+#sheet{position:fixed;left:0;top:0;transform-origin:0 0}
+#sheet img.snap{position:absolute;inset:0;width:100%;height:100%;display:block}
+body.snapping .ctl{display:none}
 #sheet svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 #sheet svg.lay{will-change:transform}
 #heads{position:absolute;inset:0;pointer-events:none}
@@ -59,6 +71,7 @@ dialog form{margin-top:16px;text-align:right}
 </filter>
 </defs></svg>
 <main id="sheet" role="img" aria-label="A paper-cut ikebana arrangement on a table, one stem for each job application"></main>
+<script>if(SNAP){var r=REFS[pickRef()],st=document.getElementById("sheet"),sc=Math.max(innerWidth/r[0],innerHeight/r[1]);st.style.width=r[0]+"px";st.style.height=r[1]+"px";st.style.transform="translate("+(innerWidth-r[0]*sc)/2+"px,"+(innerHeight-r[1]*sc)+"px) scale("+sc+")";var im=new Image();im.className="snap";im.alt="";im.src=SNAP;document.getElementById("sheet").appendChild(im)}</script>
 <div class="ctl">
  <button class="pill icon" id="about-btn" aria-haspopup="dialog" aria-label="About this arrangement" title="About"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg></button>
  <button class="pill icon" id="mode" aria-label="Switch to dark mode" title="Dark mode"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></button>
@@ -72,7 +85,8 @@ dialog form{margin-top:16px;text-align:right}
  <form method="dialog"><button class="pill">Close</button></form>
 </dialog>
 <script>
-{
+// with a saved picture showing, the drawing code waits until that first frame is on screen
+(window.SNAP?f=>requestAnimationFrame(()=>setTimeout(f,0)):f=>f())(()=>{
 
 // Each row: species, two petal colors (three stems in the first, two in the second), stamen color, stem color
 const ROWS=[
@@ -542,6 +556,20 @@ Object.assign(SP,SP2,SP3);
 // ---------- the arrangement ----------
 // The applications arrive from /api/garden: each is a scrambled company code (f), a date (d), and r:1 if it ended in a rejection.
 let DATA=[];
+// ---- the stage: everything is drawn at the reference size, then scaled to cover the screen, anchored at the bottom ----
+let REF=pickRef(),SC=1,OX=0,OY=0;
+const fit=()=>{const[w,h]=REFS[REF],st=document.getElementById('sheet');SC=Math.max(innerWidth/w,innerHeight/h);OX=(innerWidth-w*SC)/2;OY=innerHeight-h*SC;
+  st.style.width=w+'px';st.style.height=h+'px';st.style.transform=`translate(${OX.toFixed(2)}px,${OY.toFixed(2)}px) scale(${SC.toFixed(5)})`};
+// where an element sits, in the arrangement's own coordinates (not the screen's)
+const box=el=>{const b=el.getBoundingClientRect();return{left:(b.left-OX)/SC,right:(b.right-OX)/SC,top:(b.top-OY)/SC,bottom:(b.bottom-OY)/SC,width:b.width/SC,height:b.height/SC}};
+fit();
+const SNAPPING=new URLSearchParams(location.search).has('snap');if(SNAPPING)document.body.classList.add('snapping');
+// show today's saved picture straight away; the live arrangement is built after it is on screen, and replaces it unseen
+let READY=Promise.resolve();
+const im=document.querySelector('#sheet img.snap');
+if(im){
+  READY=new Promise(res=>{const go=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(res,30)));
+    if(im.complete&&im.naturalWidth)go();else{im.onload=go;im.onerror=()=>{im.remove();res()}}})}
 // Species and colors in three height tiers, each with a restrained palette.
 const TIERS={
  low:[['crocus','#b8a2e8'],['tulip','#f5cf5a'],['anemone','#fbf7ee'],['calpoppy','#e8735a'],['daisy','#fbf7ee'],['snowdrop','#fbf7ee'],['lavender','#a9a2e8'],['lilyvalley','#fbf7ee']],
@@ -568,7 +596,7 @@ let NIGHT=matchMedia('(prefers-color-scheme: dark)').matches,NIGHTFALL=()=>{},AN
 function arrange(){
   const DATA=shown();if(!DATA.length)return;
   
-  const W=innerWidth,H=innerHeight,N=DATA.length;
+  fit();const[W,H]=REFS[REF],N=DATA.length;
   const counts={};DATA.forEach(d=>counts[d.f]=(counts[d.f]||0)+1);
   const first={};DATA.forEach(d=>{if(!first[d.f]||d.d<first[d.f])first[d.f]=d.d});
   const order=Object.keys(counts).sort((a,b)=>first[a].localeCompare(first[b])||a.localeCompare(b));
@@ -657,14 +685,14 @@ function arrange(){
   // draw once to measure the arrangement, then set the dish centered under the whole arrangement and the pair centered on screen:
   // the flowers stay lopsided, but their overall mass sits over the middle of the dish
   scene(vx,0);
-  const bb=document.getElementById('stems').getBoundingClientRect(),cA=(bb.left+bb.right)/2,vx2=W/2;
+  const bb=box(document.getElementById('stems')),cA=(bb.left+bb.right)/2,vx2=W/2;
   let dx=vx2-cA;const lim=VW*.3;dx=Math.max(vx2-lim-kx,Math.min(vx2+lim-kx,dx));   // keep the pin holder inside the dish
   scene(vx2,dx);
   // a stem whose leaves or heads would leave the screen leans back in a little
   const sv=document.querySelector('#sheet svg.main'),pad=W*.02;
-  for(const p of sv.querySelectorAll('.pp'))for(let tries=0;tries<3;tries++){const b=p.getBoundingClientRect();if(b.left>=pad&&b.right<=W-pad&&b.top>=H*.02)break;
+  for(const p of sv.querySelectorAll('.pp'))for(let tries=0;tries<3;tries++){const b=box(p);if(b.left>=pad&&b.right<=W-pad&&b.top>=H*.02)break;
     const r=+p.dataset.r*.6;p.dataset.r=r;p.setAttribute('transform',p.getAttribute('transform').replace(/rotate\([^)]+\)/,`rotate(${r.toFixed(1)})`))}
-  placeShadows();
+  placeShadows();window.DRAWN=true;
   // ---------- nightfall ----------
   // The night picture is the day picture after time has passed: the light goes, colors brown, stems lean over,
   // heads hang, and petals let go one by one and drift down onto the table and into the dish.
@@ -677,12 +705,12 @@ function arrange(){
     // the same arrangement drawn as it will be at night, laid exactly over the real one but invisible, to learn where everything is heading
     const ghost=document.createElementNS('http://www.w3.org/2000/svg','svg');
     ghost.setAttribute('viewBox',svg.getAttribute('viewBox'));ghost.setAttribute('preserveAspectRatio',svg.getAttribute('preserveAspectRatio'));
-    ghost.style.cssText='position:fixed;inset:0;width:100%;height:100%;visibility:hidden;pointer-events:none';document.body.appendChild(ghost);
+    ghost.style.cssText='position:absolute;inset:0;width:100%;height:100%;visibility:hidden;pointer-events:none';document.getElementById('sheet').appendChild(ghost);
     ghost.innerHTML=`<g transform="${stemsG.getAttribute('transform')}">`+stems.map((s,i)=>`<g transform="${turns[i].base.replace(/rotate\([^)]+\)/,`rotate(${turns[i].r1.toFixed(2)})`)}">${draw(s,s.sx,s.lvl)}</g>`).join('')+'</g>';
     // at night, wilting stems lean further; on a narrow screen that can carry them off the edge, so each one only
     // leans as far as still keeps it in view (and leans back inward if even its daytime lean would push it out)
     {const pad=W*.02;[...ghost.firstChild.children].forEach((gp,i)=>{const t=turns[i];
-      for(let k=0;k<7;k++){const b=gp.getBoundingClientRect(),outL=b.left<pad,outR=b.right>W-pad;if(!outL&&!outR&&b.top>=H*.02)break;
+      for(let k=0;k<7;k++){const b=box(gp),outL=b.left<pad,outR=b.right>W-pad;if(!outL&&!outR&&b.top>=H*.02)break;
         t.r1=k<3?t.r0+(t.r1-t.r0)*.45:t.r1+(outL?5:outR?-5:0);
         gp.setAttribute('transform',t.base.replace(/rotate\([^)]+\)/,`rotate(${t.r1.toFixed(2)})`))}})}
     const NUM=/-?\d*\.?\d+(?:e-?\d+)?/g,moves=new Map(),heads=[];
@@ -733,7 +761,7 @@ function arrange(){
     const mo=document.getElementById('moon');mo.style.transition=slow?`opacity ${sec*.5}s ${DROP} ${sec*.02}s`:'none';mo.style.opacity=1;
     // petals: each lets go at its own moment, flutters down, and comes to rest
     // where a petal is right now, on screen (read all first, then move them, so the page is measured once per frame)
-    const read=p=>{const el=p.el,bb=el.getBoundingClientRect();if(!bb.width){p.skip=true;return}
+    const read=p=>{const el=p.el,bb=box(el);if(!bb.width){p.skip=true;return}
       const hs=el.closest('svg.hl');let Mx;
       if(hs){const r=bySvg.get(hs),c=r.cur,L=el.getCTM();Mx={a:c.a*L.a+c.c*L.b,b:c.b*L.a+c.d*L.b,c:c.a*L.c+c.c*L.d,d:c.b*L.c+c.d*L.d,e:c.a*L.e+c.c*L.f+c.e,f:c.b*L.e+c.d*L.f+c.f}}
       else Mx=Si.multiply(el.getScreenCTM());
@@ -764,12 +792,12 @@ function arrange(){
 }
 // returning visitors see the last arrangement straight away; the fresh one replaces it only if something changed
 let CACHED=null;try{CACHED=JSON.parse(localStorage.getItem('garden'))}catch(e){}
-const grow=j=>{DATA=j.applications||[];arrange()};
+const grow=j=>{DATA=j.applications||[];READY.then(arrange)};
 if(CACHED&&CACHED.applications)Promise.resolve().then(()=>grow(CACHED));
 fetch('/garden.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>fetch('/api/garden').then(r=>r.json())).then(j=>{try{localStorage.setItem('garden',JSON.stringify(j))}catch(e){}
   if(!CACHED||JSON.stringify(CACHED.applications)!==JSON.stringify(j.applications))grow(j)})
   .catch(e=>{console.error(e);if(!CACHED)document.getElementById('sheet').innerHTML='<p style="padding:24px">The arrangement could not be loaded. Try again in a moment.</p>'});
-let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(arrange,250)});
+let rt;addEventListener('resize',()=>{fit();clearTimeout(rt);rt=setTimeout(()=>{const r=pickRef();if(r!==REF){REF=r;arrange()}},250)});
 // set this to your public GitHub repository to show the "grow your own" link in About
 const REPO_URL='https://github.com/andreaiswise/job-search-ikebana';
 const SUN='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',MOON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>';
@@ -785,7 +813,7 @@ document.getElementById('about-btn').addEventListener('click',()=>about.showModa
 about.addEventListener('click',e=>{if(e.target===about)about.close()});   // a click outside the card closes it
 if(REPO_URL){document.getElementById('about-link').href=REPO_URL;document.getElementById('about-src').hidden=false;document.getElementById('about-nogh').hidden=true}
 paint();
-}
+})
 </script>
 </body>
 </html>

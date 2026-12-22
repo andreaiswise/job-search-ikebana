@@ -1,0 +1,36 @@
+# Once a day, takes finished pictures of the arrangement (phone, tablet and computer shapes) and saves them
+# in public/snap/, so visitors see the arrangement at once instead of waiting for their device to draw it.
+# Runs 20 minutes after Vercel saves the day's list (see vercel.json), and again whenever the page itself changes.
+name: Daily pictures
+on:
+  schedule:
+    - cron: '20 11 * * *'
+  push:
+    branches: [main]
+    paths: ['public/index.html', 'scripts/snapshot.mjs']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: snapshot
+  cancel-in-progress: false
+jobs:
+  pictures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - name: Take the pictures
+        env:
+          # your site's address + /garden.json (set a repository variable named GARDEN_URL to change it)
+          GARDEN_URL: ${{ vars.GARDEN_URL || 'https://job-search-ikebana.vercel.app/garden.json' }}
+        run: node scripts/snapshot.mjs
+      - name: Save them if anything changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/snap
+          git diff --cached --quiet || (git commit -m "Today's pictures of the arrangement" && git push)

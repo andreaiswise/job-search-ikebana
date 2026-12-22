@@ -95,3 +95,16 @@ Add `?n=10` to the address to see the garden as it stood after your first 10 app
 The paper-cut flower library and arrangement were made for this project. Early experiments drew on techniques from [nonflowers](https://github.com/LingDong-/nonflowers) by Lingdong Huang (MIT license).
 
 MIT license: use it, change it, and grow your own.
+
+## Why it loads instantly
+
+Drawing 40-plus paper-cut stems takes a phone a few seconds, so visitors don't have to wait for it. Once a day, a scheduled
+GitHub job (`.github/workflows/snapshot.yml`) opens the page in an invisible browser, lets the arrangement draw, and saves a
+finished picture for each screen shape (phone, tablet, computer) in `public/snap/`. Visitors see that picture right away;
+the live, animated version is built quietly underneath and takes its place without any visible change, ready for dark mode.
+
+The arrangement is composed at one of three fixed sizes and scaled to fill the screen, so on an unusual screen shape the
+edges of the wall or table may be trimmed a little.
+
+If you make your own: set a repository variable named `GARDEN_URL` to your site's address followed by `/garden.json`, and
+the job will run on its own each day. You can also run it any time from the Actions tab ("Daily pictures" → "Run workflow").
