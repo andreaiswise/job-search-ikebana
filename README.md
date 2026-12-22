@@ -45,7 +45,7 @@ There's a starter file in [`template/job-tracker-template.csv`](template/job-tra
 1. In your sheet, choose **Extensions → Apps Script**.
 2. Delete what's in the editor, paste in the whole of [`apps-script/Code.gs`](apps-script/Code.gs), and save.
 3. Choose **Deploy → New deployment**. Click the gear and pick **Web app**. Set **Execute as** to **Me** and **Who has access** to **Anyone**, then choose **Deploy**.
-4. Google asks you to allow the script to read your sheet. Allow it. (It may warn that the app isn't verified, because you made it yourself. Choose **Advanced**, then go to the project.)
+4. Google asks you to allow the script to read your sheet (only this one sheet, because of the `@OnlyCurrentDoc` line at the top of the script). Allow it. (It may warn that the app isn't verified, because you made it yourself. Choose **Advanced**, then go to the project.)
 5. Copy the **Web app URL** it shows you. You'll need it in step 4.
 
 "Anyone" means anyone with that long address can see what the script returns: only scrambled codes, dates and rejected flags, the same things the public website shows. The script makes its own secret for scrambling names and keeps it inside your sheet's script, so the codes can't be traced back to companies.

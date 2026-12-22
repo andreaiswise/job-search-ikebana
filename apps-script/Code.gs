@@ -8,6 +8,8 @@
  * Setup: in your sheet choose Extensions > Apps Script, paste this whole file over what is there,
  * save, then Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone).
  * Copy the web app address it gives you into your Vercel project as SHEET_SCRIPT_URL.
+ *
+ * @OnlyCurrentDoc  (limits the script to this one spreadsheet, not all your sheets)
  */
 
 // Change these if your tab or columns are named differently.
