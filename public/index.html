@@ -679,6 +679,12 @@ function arrange(){
     ghost.setAttribute('viewBox',svg.getAttribute('viewBox'));ghost.setAttribute('preserveAspectRatio',svg.getAttribute('preserveAspectRatio'));
     ghost.style.cssText='position:fixed;inset:0;width:100%;height:100%;visibility:hidden;pointer-events:none';document.body.appendChild(ghost);
     ghost.innerHTML=`<g transform="${stemsG.getAttribute('transform')}">`+stems.map((s,i)=>`<g transform="${turns[i].base.replace(/rotate\([^)]+\)/,`rotate(${turns[i].r1.toFixed(2)})`)}">${draw(s,s.sx,s.lvl)}</g>`).join('')+'</g>';
+    // at night, wilting stems lean further; on a narrow screen that can carry them off the edge, so each one only
+    // leans as far as still keeps it in view (and leans back inward if even its daytime lean would push it out)
+    {const pad=W*.02;[...ghost.firstChild.children].forEach((gp,i)=>{const t=turns[i];
+      for(let k=0;k<7;k++){const b=gp.getBoundingClientRect(),outL=b.left<pad,outR=b.right>W-pad;if(!outL&&!outR&&b.top>=H*.02)break;
+        t.r1=k<3?t.r0+(t.r1-t.r0)*.45:t.r1+(outL?5:outR?-5:0);
+        gp.setAttribute('transform',t.base.replace(/rotate\([^)]+\)/,`rotate(${t.r1.toFixed(2)})`))}})}
     const NUM=/-?\d*\.?\d+(?:e-?\d+)?/g,moves=new Map(),heads=[];
     const outer=root=>[...root.querySelectorAll('.hd')].filter(h=>!h.parentElement.closest('.hd'));
     plants.forEach((pp,i)=>{const gp=ghost.firstChild.children[i],a=pp.querySelectorAll('*'),b=gp.querySelectorAll('*');
