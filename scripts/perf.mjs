@@ -25,7 +25,7 @@ const gaps = (f, from, to) => { const g = []; for (let i = 1; i < f.length; i++)
   return { frames: g.length, fps: +(g.length / (sum / 1000)).toFixed(1), worst: Math.round(g[g.length - 1] || 0), over100ms: g.filter(x => x > 100).length,
     frozenMs: Math.round(g.filter(x => x > 50).reduce((a, b) => a + b, 0)) } };
 
-const VARIANTS = (process.env.VARIANTS || '?snap=1&nograin,?snap=1,?snap=1&sh1,?snap=1&dropsh').split(',');
+const VARIANTS = (process.env.VARIANTS || '?snap=1').split(',');
 for (const [label, type] of [['webkit (Safari engine)', webkit], ['chromium', chromium]]) {
   const b = await type.launch();
   for (const v of VARIANTS) { const vp = { width: 390, height: 760 };

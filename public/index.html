@@ -27,9 +27,7 @@ html,body{margin:0;height:100%;background:var(--ground);color:var(--ink);font:15
 body.snapping .ctl{display:none}
 body.notex .tx{display:none}
 body.nofilter [filter],body.measuring [filter]{filter:none}
-#sheet.anim .sh,#sheet.anim .tx{visibility:hidden}
-body.sh1 #sheet.anim .sh[data-k="1"]{visibility:visible}
-body.dropsh #sheet.anim svg.main,body.dropsh #sheet.anim #heads,body.dropsh #sheet.anim svg.fallen{filter:drop-shadow(.9px 1.6px 0 rgba(58,20,20,.3))}
+#sheet.anim .sh:not([data-k="1"]),#sheet.anim .tx{visibility:hidden}
 #sheet .grain{position:absolute;inset:0;pointer-events:none;background-size:120px 120px;opacity:0;transition:opacity .5s;will-change:opacity}
 #sheet.anim .grain{opacity:1}
 body.nograin #sheet .grain{display:none}
@@ -607,7 +605,7 @@ const hash=s=>{let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.im
 const shown=()=>{const n=+new URLSearchParams(location.search).get('n');return n>0?DATA.slice(0,n):DATA};
 let NIGHT=matchMedia('(prefers-color-scheme: dark)').matches,NIGHTFALL=()=>{},ANIM=null;
 window.__N={};const NT=(k,t)=>{__N[k]=(__N[k]||0)+performance.now()-t};window.__T=[];const MARK=k=>__T.push([k,Math.round(performance.now())]);
-{const q=new URLSearchParams(location.search);for(const k of['notex','nofilter','sh1','nograin','dropsh'])if(q.has(k))document.body.classList.add(k)}
+{const q=new URLSearchParams(location.search);for(const k of['notex','nofilter','nograin'])if(q.has(k))document.body.classList.add(k)}
 function arrange(){MARK('start');
   const DATA=shown();if(!DATA.length)return;
   
@@ -631,8 +629,8 @@ function arrange(){MARK('start');
   const tall=W/H<.9,FMT=tall?'portrait':'wide';
   const L=rng(hash('layout'+N+FMT)),lr=(a,b)=>a+(b-a)*L(),gs=()=>(L()+L()+L()-1.5)/1.5;
   const side=L()<.5?1:-1;                                   // the open side the arrangement reaches toward
-  const tableY=H*(tall?.84:.8),VW=tall?W*.62:Math.min(W*.28,H*.5),VH=VW*.17,vx=W*(tall?.5:.5-side*.07),rimY=tableY-VH;
-  const kx=vx-side*VW*lr(.04,.14);                          // the pin holder sits off-center in the dish
+  const tableY=H*(tall?.84:.8),VW=tall?W*.62:Math.min(W*.28,H*.5),VH=VW*.17,vx=W*.5,rimY=tableY-VH;   // the dish sits in the middle of the screen
+  lr(.04,.14);const kx=vx;                                  // every stem rises from the center of the dish; the lopsidedness comes from how they lean
   const A=rimY-H*.07;                                       // the height the arrangement may rise to
   // shuffle the order so a company's stems are scattered, not grouped
   const idx=[...Array(N).keys()];for(let i=N-1;i>0;i--){const j=Math.floor(L()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
@@ -697,12 +695,7 @@ function arrange(){MARK('start');
     `<svg class="lay dishfront" ${VB}><g filter="url(#paper)">${foot}${body}${lip}</g></svg>`+
     `<svg class="lay fallen" ${VB}><g id="fall" filter="url(#paper)"></g></svg>`+`<div class="grain" style="background-image:url(${window.PAPER_URL||''})"></div>`+
     `<svg class="front" id="glowr" ${VB}><defs><radialGradient id="glow" cx="${(sx/W).toFixed(2)}" cy="0" r="1.1"><stop offset="0" stop-color="#fff1c9" stop-opacity=".55"/><stop offset=".6" stop-color="#fff1c9" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#glow)"/></svg>`;};
-  // draw once to measure the arrangement, then set the dish centered under the whole arrangement and the pair centered on screen:
-  // the flowers stay lopsided, but their overall mass sits over the middle of the dish
-  scene(vx,0);
-  const bb=box(document.getElementById('stems')),cA=(bb.left+bb.right)/2,vx2=W/2;
-  let dx=vx2-cA;const lim=VW*.3;dx=Math.max(vx2-lim-kx,Math.min(vx2+lim-kx,dx));   // keep the pin holder inside the dish
-  scene(vx2,dx);MARK('scene');
+  const vx2=vx;scene(vx,0);MARK('scene');
   // a stem whose leaves or heads would leave the screen leans back in a little
   const sv=document.querySelector('#sheet svg.main'),pad=W*.02;
   for(const p of sv.querySelectorAll('.pp'))for(let tries=0;tries<3;tries++){const b=box(p);if(b.left>=pad&&b.right<=W-pad&&b.top>=H*.02)break;
@@ -751,7 +744,7 @@ function arrange(){MARK('start');
         if(r){info.head=r;info.L=DOMMatrix.fromMatrix(h.getScreenCTM()).inverse().multiply(el.getScreenCTM())}
         else{info.A=decomp(Si.multiply(el.getScreenCTM()));info.B=pb[j]?decomp(Si.multiply(pb[j].getScreenCTM())):info.A}
         PTI.set(el,info)})});
-    ghost.remove();for(const m of moves.values()){m.els=[...new Set(m.els)];m.live=m.els.filter(el=>!el.classList.contains('tx')&&!(el.classList.contains('sh')&&(el.dataset.k!=='1'||!document.body.classList.contains('sh1'))))}
+    ghost.remove();for(const m of moves.values()){m.els=[...new Set(m.els)];m.live=m.els.filter(el=>!el.classList.contains('tx')&&!(el.classList.contains('sh')&&el.dataset.k!=='1'))}
     const sheet=document.getElementById('sheet'),tints=[],backs=[];
     for(const el of sheet.querySelectorAll('[data-n]')){if(el.closest('svg.back'))backs.push(el);else tints.push([el,'fill',el.getAttribute('fill'),el.dataset.n])}
     for(const el of sheet.querySelectorAll('[data-ns]'))tints.push([el,'stroke',el.getAttribute('stroke'),el.dataset.ns]);
