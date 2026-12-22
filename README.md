@@ -54,7 +54,7 @@ There's a starter file in [`template/job-tracker-template.csv`](template/job-tra
 
 1. Fork this repository on GitHub. That gives you your own copy.
 2. In Vercel, choose **Add New → Project** and import your copy. Leave every setting as it is and choose **Deploy**.
-3. In the project, open **Storage**, create a **Blob** store and connect it to the project. This is where the daily snapshot is saved.
+3. In the project, open **Storage**, create a **Blob** store and connect it to the project. This is where the daily snapshot is saved. Then open the store, copy its address (it looks like `https://xxxx.public.blob.vercel-storage.com`), and put it in `vercel.json` in place of the one there, so the page can load the snapshot straight from storage. Until you do, the page falls back to `/api/garden`, which is a little slower.
 
 At this point the site works and shows the sample garden.
 

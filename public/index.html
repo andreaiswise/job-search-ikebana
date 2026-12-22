@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link rel="preload" href="/api/garden" as="fetch" crossorigin="anonymous">
+<link rel="preload" href="/garden.json" as="fetch" crossorigin="anonymous">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Andrea’s job search ikebana</title>
 <meta name="description" content="A paper-cut ikebana arrangement that grows one stem for every job application.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:light;--ground:#f3eee4;--ink:#1f1a17}
 *{box-sizing:border-box;min-width:0}
@@ -766,7 +766,7 @@ function arrange(){
 let CACHED=null;try{CACHED=JSON.parse(localStorage.getItem('garden'))}catch(e){}
 const grow=j=>{DATA=j.applications||[];arrange()};
 if(CACHED&&CACHED.applications)Promise.resolve().then(()=>grow(CACHED));
-fetch('/api/garden').then(r=>r.json()).then(j=>{try{localStorage.setItem('garden',JSON.stringify(j))}catch(e){}
+fetch('/garden.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>fetch('/api/garden').then(r=>r.json())).then(j=>{try{localStorage.setItem('garden',JSON.stringify(j))}catch(e){}
   if(!CACHED||JSON.stringify(CACHED.applications)!==JSON.stringify(j.applications))grow(j)})
   .catch(e=>{console.error(e);if(!CACHED)document.getElementById('sheet').innerHTML='<p style="padding:24px">The arrangement could not be loaded. Try again in a moment.</p>'});
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(arrange,250)});
