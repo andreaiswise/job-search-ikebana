@@ -1,10 +1,10 @@
 # Once a day, takes finished pictures of the arrangement (phone, tablet and computer shapes) and saves them
 # in public/snap/, so visitors see the arrangement at once instead of waiting for their device to draw it.
-# Runs 20 minutes after Vercel saves the day's list (see vercel.json), and again whenever the page itself changes.
+# Checks every 3 hours for a new day's list (Vercel saves it each morning, see vercel.json), and whenever the page itself changes.
 name: Daily pictures
 on:
   schedule:
-    - cron: '20 11 * * *'
+    - cron: '20 */3 * * *'   # every 3 hours (GitHub often runs schedules late); it stops at once if nothing changed
   push:
     branches: [main]
     paths: ['public/index.html', 'scripts/snapshot.mjs']
