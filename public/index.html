@@ -28,6 +28,9 @@ body.snapping .ctl{display:none}
 body.notex .tx{display:none}
 body.nofilter [filter],body.measuring [filter]{filter:none}
 #sheet.anim .sh:not([data-k="1"]),#sheet.anim .tx{visibility:hidden}
+#sheet .room{position:absolute;inset:0;overflow:hidden}
+#sheet .room img{position:absolute;max-width:none;display:block}
+#sheet .room .night{opacity:0}
 #sheet .grain{position:absolute;inset:0;pointer-events:none;background-size:120px 120px;opacity:0;transition:opacity .5s;will-change:opacity}
 #sheet.anim .grain{opacity:1}
 body.nograin #sheet .grain{display:none}
@@ -629,7 +632,13 @@ function arrange(){MARK('start');
   const tall=W/H<.9,FMT=tall?'portrait':'wide';
   const L=rng(hash('layout'+N+FMT)),lr=(a,b)=>a+(b-a)*L(),gs=()=>(L()+L()+L()-1.5)/1.5;
   const side=L()<.5?1:-1;                                   // the open side the arrangement reaches toward
-  const tableY=H*(tall?.84:.8),VW=tall?W*.62:Math.min(W*.28,H*.5),VH=VW*.17,vx=W*.5,rimY=tableY-VH;   // the dish sits in the middle of the screen
+  // the room is a pair of photographs (bg/day.jpg, bg/night.jpg, lined up so the table sits in the same place in both).
+  // They cover the screen with the table's back corner behind the dish; the dish stands on the tabletop in front of it.
+  const PHW=1295,PHH=835,APX=672,APY=675,EDL=736,EDR=740;   // photo size, the table's back corner, and its back edge at the left and right borders
+  const PS=Math.max(W/PHW,H/PHH),pox=Math.min(0,Math.max(W-PHW*PS,W/2-APX*PS)),poy=H-PHH*PS;
+  const edgeAt=x=>{const u=(x-pox)/PS;return poy+PS*(u<APX?EDL+(APY-EDL)*u/APX:APY+(EDR-APY)*(u-APX)/(PHW-APX))};
+  const VW=tall?W*.62:Math.min(W*.28,H*.5),VH=VW*.17,vx=W*.5;   // the dish sits in the middle of the screen
+  const backEdge=edgeAt(vx),footY=backEdge+(H-backEdge)*.6,rimY=footY-VH*1.14,tableY=rimY+VH;
   lr(.04,.14);const kx=vx;                                  // every stem rises from the center of the dish; the lopsidedness comes from how they lean
   const A=rimY-H*.07;                                       // the height the arrangement may rise to
   // shuffle the order so a company's stems are scattered, not grouped
@@ -680,7 +689,7 @@ function arrange(){MARK('start');
   const lip=shape(P([...arc(30,0,PI),...arc(30,PI,0).map(([u,v])=>[u,v+.13*Math.sin(Math.acos(Math.min(1,Math.abs(u)*2)))])],0),(NEXTN='#3d3946','#514c59'));NEXTN='';
   const foot=shape(P([[-.36,.97],[.36,.97],[.34,1.14],[-.34,1.14]]),(NEXTN='#1a1820','#2a2730'));NEXTN='';
   // the table and the light
-  const tbl=shape(path([[-20,tableY],[W+20,tableY],[W+20,H+20],[-20,H+20]],true,0),(NEXTN='#3a2f27','#d7c09f'))+shape(path([[-20,H-(H-tableY)*.28],[W+20,H-(H-tableY)*.28],[W+20,H+20],[-20,H+20]],true,0),(NEXTN='#2c231d','#c3a985'));NEXTN='';
+  const tbl='';   // the table is in the photograph
   const sx=tall?W*.1:W*.08,sw=tall?W*.5:W*.26;
   const sun=`<path d="M${sx} -10L${sx+sw} -10L${sx+sw+tableY*.55} ${tableY}L${sx+tableY*.55} ${tableY}Z" fill="#fff6dc" opacity=".55"/><path d="M${sx+sw*1.18} -10L${sx+sw*1.38} -10L${sx+sw*1.38+tableY*.55} ${tableY}L${sx+sw*1.18+tableY*.55} ${tableY}Z" fill="#fff6dc" opacity=".4"/>`+
     `<path d="M${sx+tableY*.55} ${tableY}L${sx+sw+tableY*.55} ${tableY}L${sx+sw+H*.75} ${H}L${sx+H*.75-sw*.1} ${H}Z" fill="#fff8e6" opacity=".35"/>`;
@@ -689,12 +698,13 @@ function arrange(){MARK('start');
   const cast=`<path d="M${vx-VW*.36} ${rimY+VH*1.12}L${vx+VW*.4} ${rimY+VH*1.12}L${vx+VW*.75} ${Math.min(H,rimY+VH*1.12+(H-tableY)*.5)}L${vx+VW*.05} ${Math.min(H,rimY+VH*1.12+(H-tableY)*.5)}Z" fill="#3a2418" opacity=".14"/>`;
   const VB=`viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice"`;
   document.getElementById('sheet').innerHTML=
-    `<svg class="lay" id="sun" ${VB}>${sun}</svg><svg class="lay" id="moon" style="opacity:0" ${VB}>${moon}</svg>`+
+    `<div class="room">${['day','night'].map(t=>`<img class="${t}" alt="" src="/bg/${t}.jpg" style="left:${pox.toFixed(1)}px;top:${poy.toFixed(1)}px;width:${(PHW*PS).toFixed(1)}px;height:${(PHH*PS).toFixed(1)}px">`).join('')}</div>`+
+    `<svg class="lay" id="sun" ${VB}></svg><svg class="lay" id="moon" style="opacity:0" ${VB}></svg>`+
     `<svg class="lay back" ${VB}><g filter="url(#paper)">${tbl}</g><g id="cast">${cast}</g></svg>`+
     `<svg class="lay main" ${VB}><g filter="url(#paper)">${inside}<g id="stems" transform="translate(${dx.toFixed(1)} 0)">${g}</g></g></svg><div id="heads"></div>`+
     `<svg class="lay dishfront" ${VB}><g filter="url(#paper)">${foot}${body}${lip}</g></svg>`+
     `<svg class="lay fallen" ${VB}><g id="fall" filter="url(#paper)"></g></svg>`+`<div class="grain" style="background-image:url(${window.PAPER_URL||''})"></div>`+
-    `<svg class="front" id="glowr" ${VB}><defs><radialGradient id="glow" cx="${(sx/W).toFixed(2)}" cy="0" r="1.1"><stop offset="0" stop-color="#fff1c9" stop-opacity=".55"/><stop offset=".6" stop-color="#fff1c9" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#glow)"/></svg>`;};
+    `<svg class="front" id="glowr" style="display:none" ${VB}><defs><radialGradient id="glow" cx="${(sx/W).toFixed(2)}" cy="0" r="1.1"><stop offset="0" stop-color="#fff1c9" stop-opacity=".55"/><stop offset=".6" stop-color="#fff1c9" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#glow)"/></svg>`;};
   const vx2=vx;scene(vx,0);MARK('scene');
   // a stem whose leaves or heads would leave the screen leans back in a little
   const sv=document.querySelector('#sheet svg.main'),pad=W*.02;
@@ -772,6 +782,7 @@ function arrange(){MARK('start');
     for(const el of backs){el.style.transition=slow?`fill ${sec*.6}s ${DROP}`:'none';el.style.fill=el.dataset.n}
     const tintTo=k=>{for(const[el,pr,a,b]of tints)el.style[pr]=k>=1?b:mix(a,b,k)};
     for(const id of['sun','cast','glowr']){const el=document.getElementById(id);el.style.transition=slow?`opacity ${sec*.5}s ${DROP}`:'none';el.style.opacity=0}
+    {const nt=sheet.querySelector('.room .night');if(nt){nt.style.transition=slow?`opacity ${sec*.5}s ${DROP}`:'none';nt.style.opacity=1}}
     const mo=document.getElementById('moon');mo.style.transition=slow?`opacity ${sec*.5}s ${DROP} ${sec*.02}s`:'none';mo.style.opacity=1;
     // petals: each lets go at its own moment, flutters down, and comes to rest
     // where a petal is right now, on screen (read all first, then move them, so the page is measured once per frame)
