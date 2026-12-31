@@ -115,9 +115,9 @@ The garden can also live on an iPhone Home Screen, as a widget that shows the sa
 
 It needs no extra server work: the widget just shows the daily pictures in `public/snap/`, the same ones the page shows first.
 
-- **How it knows to update:** every few hours it reads `public/snap/stamp.txt`, a short code that changes whenever the arrangement or the page changes. A new code means a new picture, so it downloads it. Otherwise it keeps the one it has.
-- **Which picture:** each widget size uses the snapshot that best fits its shape: `tablet.jpg` for small and large (nearly square), `wide.jpg` for medium, `phone.jpg` for the tallest size.
-- **What it shows:** small is the picture alone. Medium and larger add the date along the bottom and a refresh button.
+- **Once a day:** the site reads your sheet at 11:00 UTC and draws new pictures a little later. After that time each day, the widget checks `public/snap/stamp.txt`, a short code that changes whenever the pictures change. As soon as it sees a new code it downloads that day's picture, then stops checking until the next day. The refresh button checks right away.
+- **Which picture:** every size uses `wide.jpg`, the only snapshot with open wall above the tallest stem. Taller sizes fill the extra room with more of the picture's own wall.
+- **What it shows:** small is the picture alone. Medium and larger add the date on the table below the dish and a refresh button.
 - **Privacy:** the widget only sees what the public site shows. No company names, and nothing from your sheet.
 
-The widget here was made with Claude's iPhone widgets feature (it needs the Claude app on iOS 26.4 or later). To make your own, ask Claude for a widget that shows `https://<your site>/snap/tablet.jpg` and refreshes when `https://<your site>/snap/stamp.txt` changes. Any widget app that can show a picture from a web address will also work, such as Scriptable.
+The widget here was made with Claude's iPhone widgets feature (it needs the Claude app on iOS 26.4 or later). To make your own, ask Claude for a widget that shows `https://<your site>/snap/wide.jpg` and updates once a day when `https://<your site>/snap/stamp.txt` changes. Any widget app that can show a picture from a web address will also work, such as Scriptable.
