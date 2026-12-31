@@ -637,7 +637,7 @@ function arrange(){MARK('start');
   const side=L()<.5?1:-1;                                   // the open side the arrangement reaches toward
   // the room is a pair of photographs (bg/day.jpg, bg/night.jpg, lined up so the table sits in the same place in both).
   // They cover the screen with the table's back corner behind the dish; the dish stands on the tabletop in front of it.
-  const PHW=1295,PHH=835,APX=672,APY=675,EDL=736,EDR=740;   // photo size, the table's back corner, and its back edge at the left and right borders
+  const PHW=1309,PHH=931,APX=670,APY=737,EDL=794,EDR=800;   // photo size, the table's back corner, and its back edge at the left and right borders
   const PS=Math.max(W/PHW,H/PHH),pox=Math.min(0,Math.max(W-PHW*PS,W/2-APX*PS)),poy=H-PHH*PS;
   const edgeAt=x=>{const u=(x-pox)/PS;return poy+PS*(u<APX?EDL+(APY-EDL)*u/APX:APY+(EDR-APY)*(u-APX)/(PHW-APX))};
   const VW=tall?W*.62:Math.min(W*.28,H*.5),VH=VW*.17,vx=W*.5;   // the dish sits in the middle of the screen
