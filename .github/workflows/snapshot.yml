@@ -26,7 +26,7 @@ jobs:
       - name: Take the pictures
         env:
           # your site's address + /garden.json (set a repository variable named GARDEN_URL to change it)
-          GARDEN_URL: ${{ vars.GARDEN_URL || 'https://job-search-ikebana.vercel.app/garden.json' }}
+          GARDEN_URL: ${{ vars.GARDEN_URL || 'https://www.jobsearchikebana.com/garden.json' }}
         run: node scripts/snapshot.mjs
       - name: Save them if anything changed
         run: |

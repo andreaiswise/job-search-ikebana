@@ -11,5 +11,5 @@ jobs:
           node-version: 22
       - run: npm install --no-save playwright && npx playwright install --with-deps webkit chromium
       - env:
-          GARDEN_URL: ${{ vars.GARDEN_URL || 'https://job-search-ikebana.vercel.app/garden.json' }}
+          GARDEN_URL: ${{ vars.GARDEN_URL || 'https://www.jobsearchikebana.com/garden.json' }}
         run: node scripts/perf.mjs
