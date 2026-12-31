@@ -34,7 +34,7 @@ Make a Google Sheet with a tab named **Applications**. Its first row should have
 |---|---|
 | **Company** | The company name. Anything in parentheses is ignored, so "Acme (via an agency)" counts as Acme. |
 | **Applied** | The date you applied. |
-| **Status** | Anything you like. A status containing "not selected", "rejected" or "declined" counts as a rejection. Anything else counts as still waiting. |
+| **Status** | Anything you like. A status containing "not selected", "rejected", "declined", "no longer" or "filled" (as in "Position filled") counts as a rejection. Anything else counts as still waiting. |
 
 You can add any other columns you want, such as role, notes or contacts. They never leave your sheet.
 

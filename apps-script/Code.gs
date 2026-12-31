@@ -18,7 +18,7 @@ const COMPANY_COLUMN = 'Company';
 const APPLIED_COLUMN = 'Applied';
 const STATUS_COLUMN = 'Status';
 // A status matching this counts as a rejection. Anything else counts as still waiting.
-const REJECTED = /not selected|reject|declin|no longer/i;
+const REJECTED = /not selected|reject|declin|no longer|filled/i;   // "filled" covers "Position filled"
 
 function doGet() {
   const sheet = SpreadsheetApp.getActive().getSheetByName(TAB);
