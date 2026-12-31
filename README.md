@@ -73,6 +73,32 @@ To change the time of the daily read, edit the schedule in [`vercel.json`](verce
 
 If your tab or columns have different names, change them at the top of the script in your sheet, then choose **Deploy → Manage deployments**, edit the deployment and pick **New version**.
 
+## Keep your sheet up to date with Claude (optional)
+
+Instead of typing every application into your sheet, you can have Claude read your email each morning and do it for you:
+it adds a row when a "thanks for applying" email arrives, and changes the status when a rejection, an interview request
+or an offer comes in. The garden then grows on its own.
+
+You need a Claude plan that includes scheduled tasks, and the **Gmail** and **Google Sheets** connectors turned on in Claude
+(Settings → Connectors).
+
+1. Open [`prompts/daily-tracker-update.md`](prompts/daily-tracker-update.md) and copy everything below its line.
+2. Fill in the three things in angle brackets: your sheet's name, its link, and your email address.
+3. In Claude, ask it to make a scheduled task that runs that prompt every morning, and paste the prompt in. For example:
+   *"Make a scheduled task that runs every day at 5:30 a.m. with this prompt:"* followed by the prompt.
+4. Run it once by hand and check the rows it wrote. Each run ends with a short summary of what changed.
+
+Things to know:
+- **Time it before the site reads your sheet.** The site reads your sheet once a day at the time set in `vercel.json`
+  (6 a.m. Eastern by default). Schedule Claude's update a little earlier, so the morning's changes show up the same day.
+- **Your edits win.** The prompt tells Claude never to overwrite what you typed, never to delete rows, and never to touch
+  formulas. It only adds and updates from what the emails clearly show.
+- **Rejections must say "Not selected".** The site counts a row as a rejection when its status contains "not selected",
+  "rejected", "declined" or "no longer", so the prompt uses "Not selected" for every kind of rejection.
+- **Privacy.** Claude reads your email inside your own Claude account. Nothing from your email reaches the website: the
+  sheet's script still strips every row down to a scrambled code, a date and a rejected flag.
+- If your columns or status words differ from the starter template, edit the prompt to match before you paste it.
+
 ## The About panel
 
 The page has an **ⓘ** button that explains what visitors are looking at. To change its wording, edit the text inside `<dialog id="about">` in `public/index.html`. To add a "grow your own" link to your GitHub copy, put its address in `REPO_URL` near the bottom of the same file.
@@ -89,6 +115,7 @@ Add `?n=10` to the address to see the garden as it stood after your first 10 app
 - `api/garden.js`: gives the page the latest saved snapshot, or the sample garden.
 - `lib/sample-data.js`: the made-up sample garden.
 - `template/`: a starter tracker sheet.
+- `prompts/daily-tracker-update.md`: an optional prompt for a Claude scheduled task that keeps your sheet up to date from your email.
 
 ## Credits
 
