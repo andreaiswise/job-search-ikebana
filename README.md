@@ -2,7 +2,7 @@
 
 A paper-cut ikebana arrangement that grows one stem for every job application you send.
 
-Every company you apply to becomes a flower species, and every application adds a stem. The arrangement rebalances itself each time it grows. Turn on **dark mode** and the flowers from applications that ended in a rejection wilt, brown and drop their petals onto the table. Applications still waiting on an answer are half-wilted: they're fading, but not gone yet.
+Every company you apply to becomes a flower species, and every application adds a stem. The arrangement rebalances itself each time it grows. The site always opens by day. Tap the moon for **"dark" mode** and the flowers from applications that ended in a rejection wilt, brown and drop their petals onto the table. Applications still waiting on an answer are half-wilted: they're fading, but not gone yet.
 
 The point is to reward the work of applying, whatever the outcome.
 
@@ -108,3 +108,16 @@ edges of the wall or table may be trimmed a little.
 
 If you make your own: set a repository variable named `GARDEN_URL` to your site's address followed by `/garden.json`, and
 the job will run on its own each day. You can also run it any time from the Actions tab ("Daily pictures" → "Run workflow").
+
+## iPhone Home Screen widget
+
+The garden can also live on an iPhone Home Screen, as a widget that shows the same arrangement as the site and changes when it does.
+
+It needs no extra server work: the widget just shows the daily pictures in `public/snap/`, the same ones the page shows first.
+
+- **How it knows to update:** every few hours it reads `public/snap/stamp.txt`, a short code that changes whenever the arrangement or the page changes. A new code means a new picture, so it downloads it. Otherwise it keeps the one it has.
+- **Which picture:** each widget size uses the snapshot that best fits its shape: `tablet.jpg` for small and large (nearly square), `wide.jpg` for medium, `phone.jpg` for the tallest size.
+- **What it shows:** small is the picture alone. Medium and larger add the date along the bottom and a refresh button.
+- **Privacy:** the widget only sees what the public site shows. No company names, and nothing from your sheet.
+
+The widget here was made with Claude's iPhone widgets feature (it needs the Claude app on iOS 26.4 or later). To make your own, ask Claude for a widget that shows `https://<your site>/snap/tablet.jpg` and refreshes when `https://<your site>/snap/stamp.txt` changes. Any widget app that can show a picture from a web address will also work, such as Scriptable.
