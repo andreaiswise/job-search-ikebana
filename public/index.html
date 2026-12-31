@@ -11,7 +11,7 @@ window.REFS={phone:[390,760],tablet:[820,1000],wide:[1440,900]};
 window.pickRef=function(){var vw=innerWidth,vh=innerHeight,best=null,bc=9;
   for(var k in REFS){var w=REFS[k][0],h=REFS[k][1],s=Math.max(vw/w,vh/h),c=1-(vw*vh)/(w*h*s*s);if(c<bc){bc=c;best=k}}return best};
 (function(){var q=new URLSearchParams(location.search);
-  window.SNAP=!q.has('snap')&&!q.has('n')&&!matchMedia('(prefers-color-scheme: dark)').matches?'/snap/'+pickRef()+'.jpg':'';
+  window.SNAP=!q.has('snap')&&!q.has('n')?'/snap/'+pickRef()+'.jpg':'';   // always opens in the day scene
   if(SNAP)document.write('<link rel="preload" as="image" href="'+SNAP+'" fetchpriority="high">')})();
 </script>
 <title>Andrea’s job search ikebana</title>
@@ -83,7 +83,7 @@ dialog form{margin-top:16px;text-align:right}
 <script>if(SNAP){var r=REFS[pickRef()],st=document.getElementById("sheet"),sc=Math.max(innerWidth/r[0],innerHeight/r[1]);st.style.width=r[0]+"px";st.style.height=r[1]+"px";st.style.transform="translate("+(innerWidth-r[0]*sc)/2+"px,"+(innerHeight-r[1]*sc)+"px) scale("+sc+")";var im=new Image();im.className="snap";im.alt="";im.src=SNAP;document.getElementById("sheet").appendChild(im)}</script>
 <div class="ctl">
  <button class="pill icon" id="about-btn" aria-haspopup="dialog" aria-label="About this arrangement" title="About"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg></button>
- <button class="pill icon" id="mode" aria-label="Switch to dark mode" title="Dark mode"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></button>
+ <button class="pill icon" id="mode" aria-label="Switch to &quot;dark&quot; mode" title="&quot;Dark&quot; mode"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></button>
 </div>
 <dialog id="about" aria-labelledby="about-title">
  <h2 id="about-title">About Andrea’s job search ikebana</h2>
@@ -609,7 +609,8 @@ const hash=s=>{let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.im
 
 // ?n=12 previews the garden as it stood after the first 12 applications
 const shown=()=>{const n=+new URLSearchParams(location.search).get('n');return n>0?DATA.slice(0,n):DATA};
-let NIGHT=matchMedia('(prefers-color-scheme: dark)').matches,NIGHTFALL=()=>{},ANIM=null;
+let NIGHT=false,   // the site always opens by day; "dark" mode is the wilting nightfall, only on a tap
+    NIGHTFALL=()=>{},ANIM=null;
 window.__N={};const NT=(k,t)=>{__N[k]=(__N[k]||0)+performance.now()-t};window.__T=[];const MARK=k=>__T.push([k,Math.round(performance.now())]);
 {const q=new URLSearchParams(location.search);for(const k of['notex','nofilter','nograin'])if(q.has(k))document.body.classList.add(k)}
 function arrange(){MARK('start');
@@ -833,7 +834,7 @@ const SUN='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fi
 const modeBtn=document.getElementById('mode'),about=document.getElementById('about');
 const paint=()=>{const r=document.documentElement.style;
   r.setProperty('--ground',NIGHT?'#17161f':'#f3eee4');r.setProperty('--ink',NIGHT?'#ece6da':'#1f1a17');
-  modeBtn.innerHTML=NIGHT?SUN:MOON;modeBtn.setAttribute('aria-label',NIGHT?'Switch to light mode':'Switch to dark mode');modeBtn.title=NIGHT?'Light mode':'Dark mode'};
+  modeBtn.innerHTML=NIGHT?SUN:MOON;modeBtn.setAttribute('aria-label',NIGHT?'Switch to light mode':'Switch to "dark" mode');modeBtn.title=NIGHT?'Light mode':'"Dark" mode'};
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 modeBtn.addEventListener('click',()=>{NIGHT=!NIGHT;
   if(NIGHT){document.body.style.transition=still.matches?'none':'background 11.2s cubic-bezier(.42,0,.58,1) 1.6s';paint();NIGHTFALL(still.matches?0:16000)}
